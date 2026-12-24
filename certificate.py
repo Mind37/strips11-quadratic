@@ -1,4 +1,4 @@
-"""Finite certificates for the paper (Proposition 8 and Appendix B; Python 3 standard library only).
+"""Finite certificates for the paper (Proposition 9, "finite facts", and Appendix B; Python 3 standard library only).
 
     python3 -I certificate.py            all checks; exit status 0 only if every check passes
     python3 -I certificate.py --corrupt  also runs three deliberately corrupted variants, each of which must fail
@@ -13,14 +13,15 @@ Original engine controller (Appendix B), bits h0..h4:
   h2->~h0 h1->h4 h4->~h2 h3->~h4 h4->h1 ~h0->~h4 ~h4->~h1 ~h2->h4 ~h4->h2 h2->h3 ~h1->h0 ~h1->~h3.
 Opportunities: the r-th needs h0 = 1 (r odd) or h3 = 0 (r even).
 
-Checks, as numbered in the paper (Proposition 8):
+Checks, as numbered in the paper (Proposition 9):
   F1 common support R of all vectors at phases 0-3; |R|, |C|, |H|
   F2 C is closed under steps
   F3 V3 = V1 on C and V1 + Delta on H, Delta >= 0, for the unit cost and every single-variable cost; the increments
   F4 restricted seeding (transitions 1->2 and 2->3) from C reproduces C
   F5 unit vector = sum of single-variable vectors, phases 0-3
-  F6 maxima at phases 0-3; the designated endpoint s*_r (r = 1, 2) is in R and in H and attains the maximum; interior
-     costs <= 4r + 7 at r = 0..3 with equality at s*_r (r = 1, 2, 3), max at r = 0 equal to 7
+  F6 maxima over R at phases 0-3; the designated endpoint s*_r (r = 1, 2) is in R and in H and attains the maximum;
+     interior costs <= 4r + 7 at r = 0..3 with equality at s*_r (r = 1, 2, 3), max at r = 0 equal to 7; the complete
+     single-variable profile at s*_1 and s*_2 (r+1, 2r+3, 2r+3, r+1, then 4r+7 for h4, x1..xk, z)
   F7 (k = 2) exactly 10 mixed-interior states
 Diagnostics (not used by the proof): the induction formula computed directly at phases 4-20; the interior bound to 20.
 Full systems: G(L, k) for L <= 6, k <= 4 by breadth-first search (distance identity, maximum, reachable count, and
@@ -167,9 +168,14 @@ def certify(label, system, rep, expect, interior=(), per_bit=True, rmax=20, dump
             f6 = f6 and max(V["bit%d" % j][r].values()) <= 4 * r + 7
         for r in (1, 2, 3):
             f6 = f6 and star[r] is not None and V["bit%d" % j][r][star[r]] == 4 * r + 7
+    if "profile" in expect:  # complete single-variable profile at s*_1 and s*_2 (Corollary: farthest-state profile)
+        for r in (1, 2):
+            got = [V["bit%d" % j][r].get(star[r], INF) for j in range(nb)] if star[r] is not None else None
+            f6 = f6 and got == expect["profile"][r]
     rep("F6", f6, "%s: maxima at phases 0-3 %s (expected %s); s*_1, s*_2 in H and attain them%s"
         % (label, mx, expect["max"], "; interior costs <= 4r+7 (r = 0..3), = 7 max at r = 0, = 4r+7 at s*_r"
-           if interior else ""))
+           if interior else "") + ("; profile at s*_1, s*_2 = %s, %s" % (expect["profile"][1], expect["profile"][2])
+                                   if "profile" in expect else ""))
     if "mixed" in expect:
         mixed = sum(1 for s in R if s[5] != s[6])
         rep("F7", mixed == expect["mixed"], "%s: mixed-interior states %d (expected %d)" % (label, mixed, expect["mixed"]))
@@ -190,10 +196,15 @@ def certify(label, system, rep, expect, interior=(), per_bit=True, rmax=20, dump
     return U
 
 
+def _profile(k, r):  # h0, h1, h2, h3 = r+1, 2r+3, 2r+3, r+1; h4, x1..xk, z = 4r+7
+    return [r + 1, 2 * r + 3, 2 * r + 3, r + 1] + [4 * r + 7] * (k + 2)
+
+
 EXPECT = {
-    1: dict(RCH=(45, 9, 36), unit_inc=36, bit_inc=[2, 4, 4, 2, 8, 8, 8], max=[29, 47, 65, 83], star_mask={1: 22, 0: 31}),
+    1: dict(RCH=(45, 9, 36), unit_inc=36, bit_inc=[2, 4, 4, 2, 8, 8, 8], max=[29, 47, 65, 83], star_mask={1: 22, 0: 31},
+            profile={1: _profile(1, 1), 2: _profile(1, 2)}),
     2: dict(RCH=(55, 10, 45), unit_inc=44, bit_inc=[2, 4, 4, 2, 8, 8, 8, 8], max=[36, 58, 80, 102], star_mask={1: 22, 0: 31},
-            mixed=10),
+            mixed=10, profile={1: _profile(2, 1), 2: _profile(2, 2)}),
 }
 EXPECT_ENGINE = dict(RCH=(25, 7, 18), unit_inc=20, max=[15, 25, 35, 45], star_mask={1: 22, 0: 31})
 
@@ -239,6 +250,18 @@ def with_track(system, L, ctl_positions):
     return 5 + L + (nb - 5), full
 
 
+def designated(L, k):
+    """The distinguished farthest state of G(L, k) (variables as in with_track): controller mask 22 (L odd) or
+    31 (L even), the alternating track ending in 1, every chain variable on."""
+    g = 22 if L % 2 else 31
+    for i in range(L):
+        if (L - 1 - i) % 2 == 0:
+            g |= 1 << (5 + i)
+    for c in range(5 + L, 5 + L + k + 1):
+        g |= 1 << c
+    return g
+
+
 def D_formula(L, k):
     return L * (L + 1) // 2 + (14 + 4 * k) * L + 22 + 7 * k
 
@@ -269,15 +292,25 @@ def full_checks(rep, Us):
             dS = True
             if n <= 13:
                 tot = {s: 0 for s in d}
+                g = designated(L, k)
+                prof = []
                 for var in range(n):
                     mf = min_flips(n, acts, var)
+                    prof.append(mf.get(g, INF))
                     for s in d:
                         tot[s] += mf.get(s, INF)
                 dS = all(tot[s] == d[s] for s in d)
+                want = {0: L + 1, 1: 2 * L + 3, 2: 2 * L + 3, 3: L + 1, 4: 4 * L + 7}
+                for i in range(L):
+                    want[5 + i] = L - i
+                for c in range(5 + L, 5 + L + k + 1):
+                    want[c] = 4 * L + 7
+                dS = dS and prof == [want[v] for v in range(n)] and d.get(g) == D_formula(L, k)
             good = ident and max(d.values()) == D_formula(L, k) and len(d) == (35 + 10 * k) * 2 ** L and dS
             ok = ok and good
     rep("full", ok, "G(L, k), L <= 6, k <= 4 (n <= 16), by breadth-first search: distance identity, maximum D(L, k), "
-        "(35 + 10k) 2^L reachable states, d = S for n <= 13")
+        "(35 + 10k) 2^L reachable states; for n <= 13, d = S everywhere and the flip profile of the "
+        "distinguished farthest state")
     eok = True
     for L in range(1, 10):
         n, acts = with_track(engine(), L, list(range(5)))

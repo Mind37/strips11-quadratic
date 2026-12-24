@@ -1,12 +1,13 @@
+Python 3.13.1
 == 1. certificate
    pass
 == 2. corruption tests
 FAIL F1   k=1 [corrupt: guard]: common support at phases 0-3 True; |R|, |C|, |H| = 45, 45, 0 (expected (45, 9, 36))
 FAIL F3   k=1 [corrupt: guard]: V3 = V1 on C and V1 + Delta on H for all 8 cost functions; unit Delta None; single-variable increments [None, None, None, None, None, None, None]
-FAIL F6   k=1 [corrupt: guard]: maxima at phases 0-3 [29, 29, 29, 29] (expected [29, 47, 65, 83]); s*_1, s*_2 in H and attain them; interior costs <= 4r+7 (r = 0..3), = 7 max at r = 0, = 4r+7 at s*_r
+FAIL F6   k=1 [corrupt: guard]: maxima at phases 0-3 [29, 29, 29, 29] (expected [29, 47, 65, 83]); s*_1, s*_2 in H and attain them; interior costs <= 4r+7 (r = 0..3), = 7 max at r = 0, = 4r+7 at s*_r; profile at s*_1, s*_2 = [2, 5, 5, 2, 11, 11, 11], [3, 7, 7, 3, 15, 15, 15]
 FAIL F1   k=1 [corrupt: chain]: common support at phases 0-3 False; |R|, |C|, |H| = 16, 16, 0 (expected (45, 9, 36))
 FAIL F3   k=1 [corrupt: chain]: V3 = V1 on C and V1 + Delta on H for all 8 cost functions; unit Delta None; single-variable increments [None, None, None, None, None, None, None]
-FAIL F6   k=1 [corrupt: chain]: maxima at phases 0-3 [6, 5, 5, 5] (expected [29, 47, 65, 83]); s*_1, s*_2 in H and attain them; interior costs <= 4r+7 (r = 0..3), = 7 max at r = 0, = 4r+7 at s*_r
+FAIL F6   k=1 [corrupt: chain]: maxima at phases 0-3 [6, 5, 5, 5] (expected [29, 47, 65, 83]); s*_1, s*_2 in H and attain them; interior costs <= 4r+7 (r = 0..3), = 7 max at r = 0, = 4r+7 at s*_r; profile at s*_1, s*_2 = [2, 5, 5, 2, 11, 11, 11], [3, 7, 7, 3, 15, 15, 15]
 FAIL F3   k=1 [corrupt: increment]: V3 = V1 on C and V1 + Delta on H for all 8 cost functions; unit Delta 36; single-variable increments [2, 4, 4, 2, 8, 8, 8]
 corruption guard      detected (checks failed cleanly)
 corruption chain      detected (checks failed cleanly)
@@ -17,6 +18,7 @@ corruption increment  detected (checks failed cleanly)
    L3_k2_n11.txt    goal 108 (expected 108), farthest 108 (expected 108): pass
    L4_k4_n14.txt    goal 180 (expected 180), farthest 180 (expected 180): pass
    L5_k1_n12.txt    goal 134 (expected 134), farthest 134 (expected 134): pass
+   L5_k2_n13.txt    goal 161 (expected 161), farthest 161 (expected 161): pass
    L6_k3_n15.txt    goal 220 (expected 220), farthest 220 (expected 220): pass
    L7_k2_n15.txt    goal 218 (expected 218), farthest 218 (expected 218): pass
    n8_60.txt        goal 60 (expected 60), farthest 60 (expected 60): pass

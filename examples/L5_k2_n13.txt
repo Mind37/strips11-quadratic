@@ -1,0 +1,32 @@
+# G(5, 2), the worked example of the paper; distinguished farthest state; D = 161
+vars 13
+action +3 -1
+action +2 +5
+action +13 -3
+action +4 -13
+action +13 +2
+action -1 -13
+action -5 -2
+action -3 +5
+action -5 +3
+action +3 +4
+action -2 +1
+action -2 -4
+action +5 +11
+action -11 -5
+action +11 +12
+action -12 -11
+action +12 +13
+action -13 -12
+action +1 +6
+action -4 -6
+action -6 -7
+action +6 +7
+action -7 -8
+action +7 +8
+action -8 -9
+action +8 +9
+action -9 -10
+action +9 +10
+start 0000000000000
+goal 0110110101111

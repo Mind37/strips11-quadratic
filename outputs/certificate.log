@@ -3,14 +3,14 @@ ok   F2   k=1: C closed under steps: True
 ok   F3   k=1: V3 = V1 on C and V1 + Delta on H for all 8 cost functions; unit Delta 36; single-variable increments [2, 4, 4, 2, 8, 8, 8]
 ok   F4   k=1: restricted seeding from C reproduces C at transitions 1->2 and 2->3
 ok   F5   k=1: unit = sum of single-variable vectors at phases 0-3
-ok   F6   k=1: maxima at phases 0-3 [29, 47, 65, 83] (expected [29, 47, 65, 83]); s*_1, s*_2 in H and attain them; interior costs <= 4r+7 (r = 0..3), = 7 max at r = 0, = 4r+7 at s*_r
+ok   F6   k=1: maxima at phases 0-3 [29, 47, 65, 83] (expected [29, 47, 65, 83]); s*_1, s*_2 in H and attain them; interior costs <= 4r+7 (r = 0..3), = 7 max at r = 0, = 4r+7 at s*_r; profile at s*_1, s*_2 = [2, 5, 5, 2, 11, 11, 11], [3, 7, 7, 3, 15, 15, 15]
 ok   diag k=1: induction formula agrees at phases 4-20; interior bound to 20
 ok   F1   k=2: common support at phases 0-3 True; |R|, |C|, |H| = 55, 10, 45 (expected (55, 10, 45))
 ok   F2   k=2: C closed under steps: True
 ok   F3   k=2: V3 = V1 on C and V1 + Delta on H for all 9 cost functions; unit Delta 44; single-variable increments [2, 4, 4, 2, 8, 8, 8, 8]
 ok   F4   k=2: restricted seeding from C reproduces C at transitions 1->2 and 2->3
 ok   F5   k=2: unit = sum of single-variable vectors at phases 0-3
-ok   F6   k=2: maxima at phases 0-3 [36, 58, 80, 102] (expected [36, 58, 80, 102]); s*_1, s*_2 in H and attain them; interior costs <= 4r+7 (r = 0..3), = 7 max at r = 0, = 4r+7 at s*_r
+ok   F6   k=2: maxima at phases 0-3 [36, 58, 80, 102] (expected [36, 58, 80, 102]); s*_1, s*_2 in H and attain them; interior costs <= 4r+7 (r = 0..3), = 7 max at r = 0, = 4r+7 at s*_r; profile at s*_1, s*_2 = [2, 5, 5, 2, 11, 11, 11, 11], [3, 7, 7, 3, 15, 15, 15, 15]
 ok   F7   k=2: mixed-interior states 10 (expected 10)
 ok   diag k=2: induction formula agrees at phases 4-20; interior bound to 20
 ok   F1   engine: common support at phases 0-3 True; |R|, |C|, |H| = 25, 7, 18 (expected (25, 7, 18))
@@ -19,17 +19,17 @@ ok   F3   engine: V3 = V1 on C and V1 + Delta on H for all 1 cost functions; uni
 ok   F4   engine: restricted seeding from C reproduces C at transitions 1->2 and 2->3
 ok   F6   engine: maxima at phases 0-3 [15, 25, 35, 45] (expected [15, 25, 35, 45]); s*_1, s*_2 in H and attain them
 ok   diag engine: induction formula agrees at phases 4-20
-ok   full G(L, k), L <= 6, k <= 4 (n <= 16), by breadth-first search: distance identity, maximum D(L, k), (35 + 10k) 2^L reachable states, d = S for n <= 13
+ok   full G(L, k), L <= 6, k <= 4 (n <= 16), by breadth-first search: distance identity, maximum D(L, k), (35 + 10k) 2^L reachable states; for n <= 13, d = S everywhere and the flip profile of the distinguished farthest state
 ok   full original engine, L = 1..9 (n = 6..14): farthest distance (n^2 + 11n - 50)/2
 ALL PASS
 
 --- corrupted variants (each must fail cleanly) ---
 FAIL F1   k=1 [corrupt: guard]: common support at phases 0-3 True; |R|, |C|, |H| = 45, 45, 0 (expected (45, 9, 36))
 FAIL F3   k=1 [corrupt: guard]: V3 = V1 on C and V1 + Delta on H for all 8 cost functions; unit Delta None; single-variable increments [None, None, None, None, None, None, None]
-FAIL F6   k=1 [corrupt: guard]: maxima at phases 0-3 [29, 29, 29, 29] (expected [29, 47, 65, 83]); s*_1, s*_2 in H and attain them; interior costs <= 4r+7 (r = 0..3), = 7 max at r = 0, = 4r+7 at s*_r
+FAIL F6   k=1 [corrupt: guard]: maxima at phases 0-3 [29, 29, 29, 29] (expected [29, 47, 65, 83]); s*_1, s*_2 in H and attain them; interior costs <= 4r+7 (r = 0..3), = 7 max at r = 0, = 4r+7 at s*_r; profile at s*_1, s*_2 = [2, 5, 5, 2, 11, 11, 11], [3, 7, 7, 3, 15, 15, 15]
 FAIL F1   k=1 [corrupt: chain]: common support at phases 0-3 False; |R|, |C|, |H| = 16, 16, 0 (expected (45, 9, 36))
 FAIL F3   k=1 [corrupt: chain]: V3 = V1 on C and V1 + Delta on H for all 8 cost functions; unit Delta None; single-variable increments [None, None, None, None, None, None, None]
-FAIL F6   k=1 [corrupt: chain]: maxima at phases 0-3 [6, 5, 5, 5] (expected [29, 47, 65, 83]); s*_1, s*_2 in H and attain them; interior costs <= 4r+7 (r = 0..3), = 7 max at r = 0, = 4r+7 at s*_r
+FAIL F6   k=1 [corrupt: chain]: maxima at phases 0-3 [6, 5, 5, 5] (expected [29, 47, 65, 83]); s*_1, s*_2 in H and attain them; interior costs <= 4r+7 (r = 0..3), = 7 max at r = 0, = 4r+7 at s*_r; profile at s*_1, s*_2 = [2, 5, 5, 2, 11, 11, 11], [3, 7, 7, 3, 15, 15, 15]
 FAIL F3   k=1 [corrupt: increment]: V3 = V1 on C and V1 + Delta on H for all 8 cost functions; unit Delta 36; single-variable increments [2, 4, 4, 2, 8, 8, 8]
 corruption guard      detected (checks failed cleanly)
 corruption chain      detected (checks failed cleanly)

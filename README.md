@@ -1,6 +1,6 @@
 # A quadratic lower bound of 8n²/7 − O(n) for shortest plans in STRIPS(1,1)
 
-*Draft for review, December 24, 2026. Not yet archived; the DOI will be added here.*
+*Draft for review (revision 3), December 24, 2026. Not yet archived; the DOI will be added here.*
 
 In propositional STRIPS planning with one precondition and one effect per action (STRIPS¹₁), plan existence is
 NP-hard, and it is open whether it lies in NP. It would be, if every solvable instance had a plan of polynomial
@@ -32,23 +32,24 @@ Only the Python 3 standard library is needed.
 
 ```
 python3 -I verify_all.py              # everything below, plus every example; exit 0 only if all pass   (~2 s)
-python3 -I certificate.py --corrupt   # Proposition 8, Appendix B, full-system BFS, three corrupted variants (~1 s)
+python3 -I certificate.py --corrupt   # Proposition 9, Appendix B, full-system BFS, three corrupted variants (~1 s)
 python3 -I optimize.py                # the optimization over the split, 8 <= n <= 1000                   (~1 s)
 python3 -I check.py examples/L5_k1_n12.txt --all     # an independent shortest-plan checker
 paper/build.sh                        # runs verify_all.py, then pandoc and tectonic
 ```
 
-The outputs of these runs are in `outputs/`.
+The outputs of these runs are in `outputs/`; `outputs/verify_all.log` is the authoritative reproduction log (Python
+3.13.1).
 
 ## Contents
 
 | Path | What it is |
 |---|---|
-| `certificate.py` | The finite certificates. Checks (F1)–(F7) for k = 1, 2, the analogue for the original engine, and the full systems by breadth-first search: G(L, k) for L ≤ 6, k ≤ 4, and the engine for L ≤ 9. Also runs three corrupted variants, each of which must fail cleanly. |
+| `certificate.py` | The finite certificates. Checks (F1)–(F7) of Proposition 9 for k = 1, 2, including the complete flip profile of the farthest state (Corollary 15), the analogue for the original engine, and the full systems by breadth-first search: G(L, k) for L ≤ 6, k ≤ 4, and the engine for L ≤ 9. Also runs three corrupted variants, each of which must fail cleanly. |
 | `optimize.py` | The integer optimization of Section 9 and the floor formula, for 8 ≤ n ≤ 1000. |
 | `check.py` | A shortest-plan checker for the instance format (`vars n`, `action P E`, `start s`, `goal g`). |
 | `verify_all.py` | One command for everything, including each example against its expected distance. |
-| `examples/` | G(L, k) at the designated goal for five (L, k) (108, 134, 180, 218, 220), and the explicit n = 8 and n = 9 systems of the Discussion (60, 71). |
+| `examples/` | G(L, k) at the distinguished farthest state for six (L, k) (108, 134, 161, 180, 218, 220; 161 is the worked example G(5, 2)), and the explicit n = 8 and n = 9 systems of the Discussion (60, 71). |
 | `paper/` | The paper: Markdown source, generated LaTeX and PDF, and the build script. |
 | `outputs/` | Logs, the per-state cost vectors (`uniform_vectors.json`) and the optimization table. |
 

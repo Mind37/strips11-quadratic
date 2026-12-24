@@ -1,9 +1,9 @@
-"""Optimization over the split n = L + k + 6 (Section 8 of the paper; Python 3 standard library only).
+"""Optimization over the split n = L + k + 6 (Section 9 of the paper; Python 3 standard library only).
 
     python3 -I optimize.py        prints the checks and writes outputs/optimize_table.tsv
 
 Uses the formula of Theorem 1, D(L, k) = L(L+1)/2 + (14 + 4k)L + 22 + 7k, and compares three columns: the original
-engine (n^2 + 11n - 50)/2 (Appendix B), the best single fixed track length L <= 7 (Remark 14), and the optimum of the
+engine (n^2 + 11n - 50)/2 (Appendix B), the best single fixed track length L <= 7 (Remark 17), and the optimum of the
 construction over 1 <= L <= n - 7. Every value here is deduced from the formulas; the formulas themselves are
 checked against breadth-first search by certificate.py (G(L, k) for n <= 16, the engine for n <= 14).
 """

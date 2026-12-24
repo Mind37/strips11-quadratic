@@ -84,36 +84,30 @@
 \title{A quadratic lower bound of \(8n^2/7 - O(n)\) for shortest plans
 in STRIPS with one precondition and one effect}
 \author{Bill Parker\\[2pt]\small Mind37}
-\date{December 24, 2026 --- draft for review (revision 2)}
+\date{December 24, 2026 --- draft for review (revision 3)}
 
 \begin{document}
 \maketitle
 \begin{abstract}
-In propositional STRIPS planning with one precondition and one effect
-per action (STRIPS\(^1_1\)), plan existence is NP-hard, and it is open
-whether it lies in NP; it would if every solvable instance had a plan of
-polynomial length. Let \(\mathcal L(n)\) be the largest length of a
-shortest plan over all solvable instances with \(n\) Boolean variables.
-The strongest previously reported quadratic construction we identified
-has length \((n^2+11n-50)/2\), with leading coefficient \(1/2\), and a
-public research log conjectures \(\mathcal L(n) \le n^2/2 + Cn\). We
-show
+In STRIPS planning with one precondition and one effect per action
+(STRIPS\(^1_1\)), plan existence is NP-hard, and it would lie in NP if
+every solvable instance had a plan of polynomial length. Let
+\(\mathcal L(n)\) be the largest length of a shortest plan over solvable
+instances with \(n\) Boolean variables. The strongest earlier quadratic
+construction we identified has length \((n^2+11n-50)/2\), and a public
+research log conjectures \(\mathcal L(n) \le n^2/2 + Cn\). We show
 \(\mathcal L(n) \ge \lfloor (64n^2-136n-31)/56 \rfloor = \tfrac87 n^2 - O(n)\)
-for every \(n \ge 10\), which refutes that conjecture for every constant
-\(C\). The construction takes a known five-variable controller that
-writes alternating values into a one-way track, and stretches one
-controller variable into an ordered chain. For every track length \(L\)
-and chain length \(k\) we determine the system exactly: its farthest
-state lies at distance \(L(L+1)/2 + (14+4k)L + 22 + 7k\), it has
-\((35+10k)\,2^L\) reachable states, and in every reachable state the
-distance equals the sum, over the variables, of the fewest flips each
-variable must make. The proof reduces the track to a sequence of demands
-on the controller, analyzes two controllers of 128 and 256 states with a
-finite certificate and an induction, and extends the result to all chain
-lengths by projection and expansion. The same method also derives the
-earlier construction's distance independently. The certificates take
-about a second to check. The result leaves the polynomial-length
-question open.
+for every \(n \ge 10\), refuting that conjecture for every constant
+\(C\). The construction stretches one variable of a known five-variable
+controller, which writes alternating values into a one-way track, into
+an ordered chain. For every track length \(L\) and chain length \(k\) we
+determine the system exactly: its farthest distance is
+\(L(L+1)/2 + (14+4k)L + 22 + 7k\), it has \((35+10k)\,2^L\) reachable
+states, and every distance equals the sum of the per-variable minimum
+flip counts. The proof combines an exact reduction of the track to
+demands, a finite certificate with an induction, and projection and
+expansion; it also rederives the earlier construction's distance. The
+polynomial-length question remains open.
 \end{abstract}
 
 \section{Introduction}\label{introduction}
@@ -215,8 +209,9 @@ and it is unusual. Minimizing the flips of one variable can force extra
 flips of another, so in general \(d(s)\) exceeds \(\sum_v \mu_v(s)\).
 Example \ref{ex:coord} below has a state at distance 4 where that sum is
 only 2. In \(G(L,k)\) such conflicts never happen: the shortest-plan
-metric splits exactly into independently minimized costs, one per
-variable.
+distance splits exactly into independently minimized costs, one per
+variable, and every shortest plan to a given state makes the same number
+of flips of each variable (Remark \ref{rem:samevector}).
 
 \textbf{Attribution.} The controller, the track, the observation that
 \(h_4\) is written \(4L+7\) times on the farthest goal, and a Lean proof
@@ -276,8 +271,8 @@ let \(\mu_v(t)\) be the fewest flips of \(v\) on any plan from
 \(\mathbf 0\) to \(t\), and let \(S(t) = \sum_v \mu_v(t)\). Every plan
 to \(t\) flips each \(v\) at least \(\mu_v(t)\) times, and flips one
 variable per step, so \[d(t) \;\ge\; S(t). \tag{1}\] Bounds of this kind
-are standard in planning (additive cost partitioning). Equality is not
-the rule.
+are standard in planning, as additive cost partitioning {[}5{]}.
+Equality is not the rule.
 
 \begin{example}\label{ex:coord}
 Take four variables $a, b, c, d$ and the actions
@@ -490,24 +485,27 @@ opportunities are allowed, and steps after the last opportunity are included in 
 Requiring more opportunities never lowers a minimum, so
 \(V^\kappa_{r+1} \ge V^\kappa_r\) pointwise.
 
-\textbf{Why two classes.} Consider adding two more demands. At some
-controller endpoints the controller can absorb them at no extra cost: an
-optimal walk to such an endpoint can be arranged to pass through extra
-opportunities. At others, two more demands always cost a fixed amount
-more. The certificate finds these two classes and checks two things:
+\textbf{Why two classes.} Once at least one demand has been imposed,
+adding two further demands follows a simple pattern. At some controller
+endpoints the extra demands cost nothing; at the others they cost a
+fixed amount more. (This fails for the step from zero to two demands:
+some endpoints then cost 2 more.) The certificate finds the two classes,
+\(C\) (no extra cost) and \(H\) (fixed extra cost), and checks two
+separate properties:
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{the cheap class is closed:} walks never leave it, so its
-  values never depend on the other class;
+  \textbf{forward closure:} once a walk enters \(C\), it cannot return
+  to \(H\), so every walk ending in \(H\) starts from a seed in \(H\);
 \item
-  \textbf{the cheap class seeds itself:} restricting the recurrence to
-  seeds in the cheap class gives the same values there.
+  \textbf{restricted seeding:} walks from \(H\) into \(C\) do exist, but
+  seeds in \(C\) alone already attain the minimum costs on \(C\) in the
+  two reference transitions.
 \end{itemize}
 
-Then the expensive class only shifts upward by a constant, and the cheap
-class is unaffected by that shift. This is what makes a finite
+Together these make the values on \(H\) shift by a constant every two
+demands while the values on \(C\) stay fixed. That is what lets a finite
 computation decide the behaviour for all \(r\).
 
 \textbf{The certificate.} Let the collection \(\mathcal K\) consist of
@@ -517,15 +515,16 @@ the unit cost and the single-variable costs \((v)\) for each of the
 computed on the controller graphs for \(k = 1\) and \(k = 2\), which
 have 128 and 256 states. Let \(R\) be the set of reachable controller
 states. Let \(H\) be the set of states in \(R\) where the unit vector
-satisfies \(V_3 > V_1\), and let \(C = R \mathbin{\backslash} H\). Let
-\(s^*_r\) be the controller state with all chain variables on and
-\(h_0,\dots,h_4\) given by the mask \(22\) (\(h_1, h_2, h_4\) on;
-\(h_0\) is the low bit) for odd \(r\), and by \(31\) for even \(r\).
+satisfies \(V_3 > V_1\), and let \(C = R \mathbin{\backslash} H\).
+Maxima of controller costs are taken over \(R\). Let \(s^*_r\) be the
+controller state with all chain variables on and \(h_0,\dots,h_4\) given
+by the mask \(22\) (\(h_1, h_2, h_4\) on; \(h_0\) is the low bit) for
+odd \(r\), and by \(31\) for even \(r\).
 
 \begin{proposition}[finite facts]\label{prop:cert}
 For $k \in \{1, 2\}$:
 \begin{enumerate}
-\item[(F1)] For every $\kappa \in \mathcal K$, the vectors $V^\kappa_0,\dots,V^\kappa_3$ have support exactly $R$, with
+\item[(F1)] For every $\kappa \in \mathcal K$, the vectors $V^\kappa_0,\dots,V^\kappa_3$ are finite precisely on $R$, with
   $|R| = 45$ ($k=1$) and $55$ ($k=2$); $|C| = 9$ and $10$; $|H| = 36$ and $45$.
 \item[(F2)] $C$ is closed under steps: no step leads from $C$ into $H$.
 \item[(F3)] For every $\kappa \in \mathcal K$, $V^\kappa_3 = V^\kappa_1$ on $C$, and $V^\kappa_3 = V^\kappa_1 +
@@ -535,7 +534,7 @@ For $k \in \{1, 2\}$:
 \item[(F4)] For every $\kappa \in \mathcal K$, restricting the seeds to $C$ in the transitions $1 \to 2$ and $2 \to 3$
   gives the same values on $C$.
 \item[(F5)] At $r = 0, 1, 2, 3$, the unit vector equals the sum of the single-variable vectors, pointwise.
-\item[(F6)] The largest unit values at $r = 0, \dots, 3$ are $29, 47, 65, 83$ ($k = 1$) and $36, 58, 80, 102$
+\item[(F6)] The largest unit values on $R$ at $r = 0, \dots, 3$ are $29, 47, 65, 83$ ($k = 1$) and $36, 58, 80, 102$
   ($k = 2$). For $r = 1, 2$, the state $s^*_r$ lies in $R$ and in $H$, and attains the largest unit value. For every
   interior variable $x_j$:
   \begin{itemize}
@@ -543,6 +542,8 @@ For $k \in \{1, 2\}$:
   \item $V^{(x_j)}_r \le 4r + 7$ on $R$ for $r = 0, \dots, 3$;
   \item $V^{(x_j)}_r(s^*_r) = 4r + 7$ for $r = 1, 2, 3$.
   \end{itemize}
+  At $s^*_1$ and $s^*_2$ the single-variable values are, in the order $h_0, \dots, h_3$, then $h_4, x_1, \dots, x_k, z$:
+  $r+1,\ 2r+3,\ 2r+3,\ r+1$, then $4r+7$ for each of the $k+2$ chain variables.
 \item[(F7)] For $k = 2$, exactly $10$ states of $R$ have $x_1 \ne x_2$.
 \end{enumerate}
 \end{proposition}
@@ -575,9 +576,11 @@ The support stays $R$, so every reachable controller state can supply arbitraril
 \begin{corollary}\label{cor:smallk}
 For $k \in \{1,2\}$ and every $r \ge 0$:
 \begin{enumerate}
-\item $\max_s V_r(s) = 22 + 7k + (14 + 4k)\,r$, attained at $s^*_r$ when $r \ge 1$;
+\item $\max_{s \in R} V_r(s) = 22 + 7k + (14 + 4k)\,r$, attained at $s^*_r$ when $r \ge 1$;
 \item $V_r = \sum_v V^{(v)}_r$ pointwise on $R$, the sum running over the controller variables;
-\item $V^{(x_j)}_r \le 4r + 7$ for every interior variable, with equality at $s^*_r$ when $r \ge 1$.
+\item $V^{(x_j)}_r \le 4r + 7$ for every interior variable, with equality at $s^*_r$ when $r \ge 1$;
+\item for $r \ge 1$, the single-variable values at $s^*_r$ are $r+1,\ 2r+3,\ 2r+3,\ r+1$ for $h_0, \dots, h_3$, and
+  $4r + 7$ for $h_4$, each $x_j$ and $z$.
 \end{enumerate}
 \end{corollary}
 
@@ -589,6 +592,8 @@ $r = p + 2t$ as in Lemma \ref{lem:induction}.
 \item \textbf{Part 3.} By the lemma, $V^{(x_j)}_r = V^{(x_j)}_p + 8t$ on $H$ and $V^{(x_j)}_p$ on $C$. Since
   $V^{(x_j)}_p \le 4p + 7$ (F6), both are at most $4r + 7$. Equality holds at $s^*_p \in H$ (F6), and $s^*_r = s^*_p$
   because $r \equiv p \pmod 2$.
+\item \textbf{Part 4.} At $s^*_p \in H$ the values are those of (F6), and each grows by its increment of (F3) per two
+  demands: $2, 4, 4, 2$ and $8$. This gives the stated linear forms.
 \item \textbf{Part 1.} The values on $C$ stay fixed, while every value on $H$ grows by $t\Delta$. The largest value at
   phase $p$ is attained at $s^*_p \in H$ (F6), so the largest value at phase $r$ is attained there too, and equals
   $\max V_p + t\Delta$, which is the stated formula.
@@ -603,9 +608,9 @@ minimal}.
 
 \section{Stretching to every chain length}\label{sec:stretch}
 
-Fix \(k \ge 3\) and a target state \(s\) of \(G(L,k)\), and compare with
-the reference system \(G(L,2)\). By the prefix property, the interior
-\(x_1\cdots x_k\) of \(s\) has one of three forms:
+Fix \(k \ge 3\) and a reachable target state \(s\) of \(G(L,k)\), and
+compare with the reference system \(G(L,2)\). By the prefix property,
+the interior \(x_1\cdots x_k\) of \(s\) has one of three forms:
 
 \begin{itemize}
 \tightlist
@@ -702,7 +707,7 @@ follows from parts 1 and 2 together with $d(s') = S(s')$.
 
 \textbf{\(k \in \{1, 2\}\).} By Proposition \ref{prop:decomp} and
 Corollary \ref{cor:smallk}, \(d(s, w) = V_{r(w)}(s) + \sum_i r_i(w)\).
-Its maximum over controller states and track words is
+Its maximum over reachable controller states and track words is
 \(22 + 7k + (14+4k)L + L(L+1)/2\), attained by the alternating word
 ending in 1 together with \(s^*_L\). Every reachable state has
 \(d = S\), by Corollary \ref{cor:smallk}(2) and Proposition
@@ -716,6 +721,26 @@ controller mask \(22\) (odd \(L\)) or \(31\) (even \(L\)), and all chain
 variables on. It projects to \(s^*_L\), where both representatives have
 \(\mu = 4L + 7\). Part 3 of the theorem is Proposition
 \ref{prop:stretch}(3).
+
+\begin{corollary}[profile of the farthest state]\label{cor:profile}
+Let $g$ be the farthest state just described. For all $L, k \ge 1$,
+$$\mu_{h_0}(g) = \mu_{h_3}(g) = L + 1,\qquad \mu_{h_1}(g) = \mu_{h_2}(g) = 2L + 3,$$
+$$\mu_{h_4}(g) = \mu_{x_j}(g) = \mu_z(g) = 4L + 7,\qquad \mu_{c_i}(g) = L - i + 1,$$
+and these sum to $D(L,k) = \tfrac{L(L+1)}{2} + 2(L+1) + 2(2L+3) + (k+2)(4L+7)$.
+\end{corollary}
+
+\begin{proof}
+For $k \le 2$, combine Proposition \ref{prop:decomp}(2) with Corollary \ref{cor:smallk}(4), with $r = L$. For
+$k \ge 3$, Proposition \ref{prop:stretch}(1) transfers the values from the projection, and each copy has its
+representative's value. The track values are $r_i = L - i + 1$ for the alternating word ending in 1.
+\end{proof}
+
+\begin{remark}\label{rem:samevector}
+By part 3 of Theorem \ref{thm:main}, every shortest plan $P$ to a reachable state $s$ makes exactly $\mu_v(s)$ flips of
+each variable $v$: each count is at least $\mu_v(s)$, and their sum is $d(s) = \sum_v \mu_v(s)$. So all shortest plans
+to $s$ have the same per-variable flip counts. For the farthest state, these are the counts of
+Corollary \ref{cor:profile}.
+\end{remark}
 
 \textbf{Reachable states.} A track word \(w\) needs \(r(w) \le L\)
 opportunities. Every controller state in \(R\) supports arbitrarily many
@@ -771,9 +796,10 @@ controller mask \(22\) (since \(L = 5\) is odd), and
 \item
   \textbf{Controller.} Five demands cost
   \(V_5(s^*_5) = 36 + 22 \cdot 5 = 146\) controller steps (Corollary
-  \ref{cor:smallk}). Of these, \(x_1\), \(x_2\), \(h_4\) and \(z\) each
-  flip \(4 \cdot 5 + 7 = 27\) times, and the rest are flips of
-  \(h_0, \dots, h_3\).
+  \ref{cor:smallk}). By Corollary \ref{cor:profile}, \(h_4\), \(x_1\),
+  \(x_2\) and \(z\) each flip \(4 \cdot 5 + 7 = 27\) times, \(h_1\) and
+  \(h_2\) 13 times, and \(h_0\) and \(h_3\) 6 times:
+  \(4 \cdot 27 + 2 \cdot 13 + 2 \cdot 6 = 146\).
 \item
   \textbf{Total.} \(D(5, 2) = 146 + 15 = 161\). This exceeds
   \(13^2/2 + 5.5\cdot 13 = 156\), the threshold of {[}4{]}, and the
@@ -876,21 +902,24 @@ explicit example here
 These are explicit examples, not extremal values.
 
 \textbf{Beyond \(8/7\).} The coefficient comes from the marginal rate of
-four forced flips of \(h_4\) per demand. A controller with marginal rate
-\(a\) would give \(a^2/(4a-2)\) under the same arguments. Exploratory
-searches did not find a higher rate. They covered single and double
-edits of the twelve controller actions, the choice of write guards,
-random controllers with five and six variables, and one way of coupling
-two controllers, and they measured rates over a finite window of
-demands. They prove nothing. Whether a fixed controller can force more
-than four flips per demand, or a growing number, is open. An unbounded
-rate, if the stretching argument carried over, would rule out every
-quadratic upper bound.
+four forced flips of \(h_4\) per demand. For a stretchable controller
+with marginal forced-flip rate \(a > 1\), under the same track and
+expansion arguments, the optimal split \(L \approx \tfrac{a}{2a-1}\,n\)
+would give leading coefficient \(a^2/(4a-2)\). Exploratory searches did
+not find a higher rate. They covered single and double edits of the
+twelve controller actions, the choice of write guards, random
+controllers with five and six variables, and one way of coupling two
+controllers, and they measured rates over a finite window of demands.
+They prove nothing. Whether a fixed controller can force more than four
+flips per demand, or a growing number, is open. An unbounded rate, if
+the stretching argument carried over, would rule out every quadratic
+upper bound.
 
 \textbf{What remains open.} The polynomial-length question for
 STRIPS\(^1_1\) is untouched: a quadratic lower bound is consistent with
-polynomial plans. The exact values of \(\mathcal L(n)\) for \(n \ge 7\),
-and the true leading coefficient, are also open.
+polynomial plans. The exact values of \(\mathcal L(n)\) for \(n \ge 7\)
+are open, and so is the asymptotic growth rate of \(\mathcal L(n)\) and,
+if it is quadratic, the optimal leading coefficient.
 
 \section{Conclusion}\label{conclusion}
 
@@ -920,8 +949,9 @@ The accompanying repository contains:
   and checks every example;
 \item
   \texttt{certificate.py}, which checks Proposition \ref{prop:cert},
-  Proposition \ref{prop:engine} and the full-system breadth-first
-  checks, and tests three corrupted variants;
+  Proposition \ref{prop:engine}, the profile of Corollary
+  \ref{cor:profile} and the full-system breadth-first checks, and tests
+  three corrupted variants;
 \item
   \texttt{optimize.py}, which checks the optimization of Section
   \ref{sec:optimize} for \(8 \le n \le 1000\);
@@ -930,8 +960,10 @@ The accompanying repository contains:
   instances with real goals.
 \end{itemize}
 
-The programs use only the Python 3 standard library. Together they run
-in a few seconds. {[}Archive DOI and repository URL to be added.{]}
+The programs use only the Python 3 standard library and run in a few
+seconds; the final run used Python 3.13.1. Repository:
+\url{https://github.com/Mind37/strips11-quadratic}. {[}Archive DOI to be
+added.{]}
 
 \section*{Acknowledgments}\label{acknowledgments}
 \addcontentsline{toc}{section}{Acknowledgments}
@@ -970,6 +1002,11 @@ The conjecture: \texttt{HANDOFF.md}, §48 addendum 126, lines
 11216--11234,
 \url{https://github.com/galvusdamor/lean4-strips11/blob/c913201dea5c86d1de9e17fb5fd248c82ae1311d/HANDOFF.md\#L11216-L11234}.
 
+{[}5{]} M. Katz and C. Domshlak, Optimal additive composition of
+abstraction-based admissible heuristics, in \emph{Proc. 18th
+International Conference on Automated Planning and Scheduling (ICAPS
+2008)}, AAAI Press, 2008, 174--181.
+
 \appendix
 
 \section{The finite certificate}\label{the-finite-certificate}
@@ -978,84 +1015,51 @@ The conjecture: \texttt{HANDOFF.md}, §48 addendum 126, lines
 \ref{tab:actions}, without the track, for \(k = 1\) and \(k = 2\). It
 represents states as tuples of bits and computes every vector by
 Bellman--Ford relaxation over the explicit edge list, for the unit cost
-and the \(k + 6\) single-variable costs. Its checks map to the paper as
-follows:
+and the \(k + 6\) single-variable costs. Table \ref{tab:cert} maps its
+checks to the paper.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Check
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Assertion
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\(k = 1\)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\(k = 2\)
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-F1 & common support \(R\); \(\lvert R\rvert\), \(\lvert C\rvert\),
-\(\lvert H\rvert\) & 45, 9, 36 & 55, 10, 45 \\
-F2 & \(C\) closed under steps & yes & yes \\
-F3 & constant shifts on \(H\); increments \(h_0..h_3\); \(h_4, x_j, z\);
-unit & 2,4,4,2; 8; 36 & 2,4,4,2; 8; 44 \\
-F4 & restricted seeding from \(C\) at \(1\to2\), \(2\to3\) & yes &
-yes \\
-F5 & unit \(=\) sum of single-variable vectors, \(r \le 3\) & yes &
-yes \\
-F6 & maxima \(r = 0..3\) & 29, 47, 65, 83 & 36, 58, 80, 102 \\
-F6 & \(s^*_1, s^*_2 \in R \cap H\) attain the maxima; interior bounds &
-yes & yes \\
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lp{7.6cm}ll@{}}
+\toprule
+Check & Assertion & $k = 1$ & $k = 2$ \\
+\midrule
+F1 & finite precisely on $R$; $|R|$, $|C|$, $|H|$ & 45, 9, 36 & 55, 10, 45 \\
+F2 & $C$ closed under steps & yes & yes \\
+F3 & constant shifts on $H$; increments $h_0..h_3$; $h_4, x_j, z$; unit & 2,4,4,2; 8; 36 & 2,4,4,2; 8; 44 \\
+F4 & restricted seeding from $C$ at $1\to2$ and $2\to3$ & yes & yes \\
+F5 & unit $=$ sum of single-variable vectors, $r \le 3$ & yes & yes \\
+F6 & maxima on $R$ at $r = 0..3$ & 29, 47, 65, 83 & 36, 58, 80, 102 \\
+F6 & $s^*_1, s^*_2 \in R \cap H$ attain the maxima; interior bounds & yes & yes \\
+F6 & profile at $s^*_1$ and $s^*_2$ ($r+1, 2r+3, 2r+3, r+1$; $4r+7$) & yes & yes \\
 F7 & mixed-interior states & --- & 10 \\
-\end{longtable}
-}
+\bottomrule
+\end{tabular}
+\caption{The checks of \texttt{certificate.py} and the facts of Proposition \ref{prop:cert}.}\label{tab:cert}
+\end{table}
 
 The interior bounds of (F6) are: \(\max V^{(x_j)}_0 = 7\);
 \(V^{(x_j)}_r \le 4r + 7\) for \(r \le 3\); and equality at \(s^*_r\)
 for \(r = 1, 2, 3\).
 
-Diagnostics, which the proof does not use:
-
-\begin{itemize}
-\tightlist
-\item
-  the induction formula, computed directly for every cost function, at
-  \(r = 4, \dots, 20\);
-\item
-  the interior bound \(4r + 7\), up to \(r = 20\).
-\end{itemize}
+As diagnostics, which the proof does not use, the program also computes
+the induction formula directly for every cost function at
+\(r = 4, \dots, 20\), and the interior bound \(4r + 7\) up to
+\(r = 20\).
 
 The full systems \(G(L,k)\) with \(L \le 6\) and \(k \le 4\) are checked
-by breadth-first search, as in the Checks paragraph of the proof. With
-\texttt{-\/-corrupt}, the program also runs three deliberately broken
-variants:
+by breadth-first search, as in the Checks paragraph of the proof; for
+\(n \le 13\) this includes the flip profile of Corollary
+\ref{cor:profile}. With \texttt{-\/-corrupt}, the program also runs
+three deliberately broken variants (the plus guard reversed, the action
+\(-x_1\to-h_4\) deleted, and a wrong expected increment). Each must fail
+its checks without raising an exception; an exception is reported as an
+error, not a detection. The per-state vectors are written to
+\texttt{outputs/uniform\_vectors.json}.
 
-\begin{itemize}
-\tightlist
-\item
-  the plus guard reversed;
-\item
-  the action \(-x_1\to-h_4\) deleted;
-\item
-  a wrong expected increment.
-\end{itemize}
-
-Each must fail its checks without raising an exception; an exception is
-reported as an error, not a detection. The per-state vectors are written
-to \texttt{outputs/uniform\_vectors.json}.
-
-Reproduction:
-
-\begin{verbatim}
-python3 -I verify_all.py     # about 1 s; prints ALL PASS
-\end{verbatim}
+The single command \texttt{python3\ -I\ verify\_all.py} runs everything
+in about two seconds and prints \texttt{ALL\ PASS}.
 
 \section{The original engine}\label{sec:engine}
 
@@ -1073,16 +1077,11 @@ $$\frac{L(L+1)}{2} + 10L + 15 \;=\; \frac{n^2 + 11n - 50}{2}.$$
 
 \begin{proof}
 Proposition \ref{prop:decomp} holds as before, so $d(s, w) = V_r(s) + \sum_i r_i$. For the unit cost,
-\texttt{certificate.py} checks the analogues of (F1)--(F4) and (F6) on the 32-state controller graph:
-\begin{itemize}
-\item 25 reachable controller states, with $|C| = 7$ and $|H| = 18$;
-\item $C$ closed under steps;
-\item $V_3 = V_1$ on $C$ and $V_1 + 20$ on $H$;
-\item restricted seeding reproduces $C$;
-\item the largest values at $r = 0, \dots, 3$ are $15, 25, 35, 45$, attained for $r = 1, 2$ at states of $H$ (masks 22
-  and 31).
-\end{itemize}
-The argument of Lemma \ref{lem:induction}, which uses only (F2)--(F4), then gives $\max_s V_r(s) = 15 + 10r$ for
+\texttt{certificate.py} checks the analogues of (F1)--(F4) and (F6) on the 32-state controller graph: there are 25 reachable controller states,
+with $|C| = 7$ and $|H| = 18$; $C$ is closed under steps; $V_3 = V_1$ on $C$ and $V_1 + 20$ on $H$; restricted seeding
+reproduces $C$; and the largest values on $R$ at $r = 0, \dots, 3$ are $15, 25, 35, 45$, attained for $r = 1, 2$ at
+states of $H$ (masks 22 and 31).
+The argument of Lemma \ref{lem:induction}, which uses only (F2)--(F4), then gives $\max_{s \in R} V_r(s) = 15 + 10r$ for
 every $r \ge 0$, with the maximum attained in $H$ as in Corollary \ref{cor:smallk}. The alternating word ending in 1
 maximizes $r$ and $\sum_i r_i$ at once, which gives the formula; substituting $L = n - 5$ gives the second form.
 \end{proof}
