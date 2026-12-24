@@ -1,7 +1,7 @@
 ---
 title: "A quadratic lower bound of $8n^2/7 - O(n)$ for shortest plans in STRIPS with one precondition and one effect"
 author: '`Bill Parker\\[2pt]\small Mind37`{=latex}'
-date: "December 24, 2026 --- draft for review (revision 4)"
+date: "December 24, 2026 --- draft for review (revision 5)"
 documentclass: article
 classoption: [11pt]
 geometry: margin=1in
@@ -30,10 +30,11 @@ abstract: |
   length of a shortest plan over solvable instances with $n$ Boolean variables. The strongest earlier quadratic
   construction we identified has length $(n^2+11n-50)/2$, and a public research log conjectures
   $\mathcal L(n) \le n^2/2 + Cn$. We show $\mathcal L(n) \ge \lfloor (64n^2-136n-31)/56 \rfloor = \tfrac87 n^2 - O(n)$
-  for every $n \ge 10$, refuting that conjecture for every constant $C$. The construction stretches one variable of a
-  known five-variable controller, which writes alternating values into a one-way track, into an ordered chain. For
-  every track length $L$ and number $k$ of interior chain variables we determine the system exactly: its farthest distance is
-  $L(L+1)/2 + (14+4k)L + 22 + 7k$, it has $(35+10k)\,2^L$ reachable states, and every distance equals the sum of the
+  for every $n \ge 10$, refuting that conjecture for every constant $C$. A known five-variable controller writes
+  alternating values into a one-way track. We stretch one controller variable into an ordered chain. For every
+  track length $L \ge 1$ and number $k \ge 1$ of interior chain variables, the resulting system has a unique farthest
+  reachable state at distance $L(L+1)/2 + (14+4k)L + 22 + 7k$. Exactly $(35+10k)\,2^L$ states are reachable.
+  The distance from the start to each of them equals the sum of the
   per-variable minimum flip counts. The proof combines an exact reduction of the track to demands, a finite
   certificate with an induction, and projection and expansion; it also rederives the earlier construction's
   distance. The polynomial-length question remains open.
@@ -41,10 +42,22 @@ abstract: |
 
 # Introduction
 
-Bylander [1] studied propositional STRIPS planning with restricted numbers of preconditions and effects. With one
-precondition and one effect per action, a fragment called STRIPS$^1_1$, plan existence is NP-hard [1], but whether it
-lies in NP is open. Edelkamp and Jonsson [2] and Edelkamp, Fink, Gregor, Jonsson and Nebel [3] attack this through the
-lengths of shortest plans. If every solvable instance had a plan of polynomial length, the problem would lie in NP.
+Imagine thirteen switches, all initially off. The goal is to end with nine specified switches on and
+the other four off. If the switches were independent, nine moves would suffice. Now suppose that each
+move has a single condition. For example, one switch may be turned on only while a second is off.
+How many moves can such simple rules force? In the instance in Section \ref{sec:example}, the shortest
+solution takes **161 moves**. Four switches must each change position at least 27 times.
+
+Automated planning asks how to reach a goal by a sequence of allowed actions. How far must a planner
+search before it can rule out a solution? Here an exhaustive search through 160 moves would fail even
+though the goal is reachable. We ask how large a step limit must be to cover every solvable instance
+of a given size.
+
+In the planning model studied here, STRIPS$^1_1$, each action tests one Boolean variable and sets another.
+Deciding whether a plan exists is NP-hard [1]. Whether this problem belongs to NP remains open. A polynomial bound
+on shortest-plan length would suffice, since a verifier could check a short solution by simulating its
+actions in polynomial time. This connection motivates the work of Edelkamp and Jonsson [2] and
+Edelkamp, Fink, Gregor, Jonsson and Nebel [3].
 
 Let $\mathcal L(n)$ be the largest length of a shortest plan, over all solvable STRIPS$^1_1$ instances with $n$ Boolean
 variables, complete start states and complete goal states. The SAT computations of [3] give $\mathcal L(5) = 29$ and
@@ -52,16 +65,19 @@ $\mathcal L(6) = 39$, and an example of length 50 for $n = 7$. Earlier work [2, 
 of instances, including families whose shortest-plan length grows quadratically [3, Table 1].
 
 A public research project on this fragment, lean4-strips11 [4], built a five-variable *controller* that feeds
-alternating values into a one-way *track*. Its farthest state lies at distance $(n^2+11n-50)/2$; Appendix B derives
-this formula independently with the method of this paper. The project's research log records the conjecture
-[4, HANDOFF.md, §48 addendum 126]
+alternating values into a one-way *track*. Its farthest state lies at distance $(n^2+11n-50)/2$, as we derive
+independently in Appendix B. The project's public research log [4, HANDOFF.md, §48 addendum 126] reports that
+no instance was then known to exceed $n^2/2 + 5.5n$ and conjectures that
 
 $$
-\mathcal L(n) \le \frac{n^2}{2} + Cn \quad \text{for some constant } C,
+\mathcal L(n) \le \frac{n^2}{2} + Cn \quad \text{for some constant } C.
 $$
 
-and notes that no instance was known with length above $n^2/2 + 5.5n$. This is a conjecture recorded in a public
-repository, not in a conventional publication, and we cite it as such.
+Our construction shows why increasing the linear allowance cannot suffice. We make repeated changes of one
+controller variable propagate through a chain of variables. In the optimized construction, both the number of required
+changes and the length of the chain grow linearly. Their product raises the leading quadratic coefficient
+from $1/2$ to $8/7$. This rules out the proposed bound for every fixed $C$ while leaving open the possibility
+of a quadratic upper bound with a larger coefficient.
 
 **Results.** We stretch the controller variable $h_4$ into an ordered chain with $k$ interior copies and determine the
 resulting two-parameter family exactly.
@@ -99,11 +115,9 @@ constructions; neither is known to be optimal.
 1. A fixed controller supplies *demands*, that is, alternating writes into the track.
 2. The track is a shift register: both values travel forward. Writing the alternating word of length $L$ that ends in
    1 needs $L$ demands and $L(L+1)/2$ track steps.
-3. At a distinguished controller state, the fewest flips of the controller variable $h_4$ on any walk that supplies $r$
-   demands is $4r + 7$. This is a total over the whole walk; it does not say that every demand individually costs four
-   flips.
-   Stretching $h_4$ into a chain of $k$ copies makes every copy repeat those flips, so each demand costs about $4k$
-   more steps.
+3. For $r \ge 1$, the minimum number of flips of $h_4$ on a walk supplying $r$ demands and ending at the
+   distinguished controller state $s^*_r$ is $4r+7$. Each of the $k$ interior copies must also flip at least
+   $4r+7$ times. The count applies to the whole walk.
 4. The total is about $L^2/2 + 4kL$. With $L + k \approx n$, the best split is $L \approx 4n/7$, which gives
    $\tfrac87 n^2$.
 
@@ -113,7 +127,7 @@ The technical work is showing that nothing shorter exists. We do this with an ex
 (Section \ref{sec:stretch}). Section \ref{sec:example} works through one case.
 
 Part 3 of Theorem \ref{thm:main} is stronger than the lower bound needs, and it is unusual. Minimizing the flips of one
-variable can force extra flips of another, so in general $d(s)$ exceeds $\sum_v \mu_v(s)$. Example \ref{ex:coord}
+variable can force extra flips of another, so $d(s)$ can exceed $\sum_v \mu_v(s)$. Example \ref{ex:coord}
 below has a state at distance 4 where that sum is only 2. In $G(L,k)$ such conflicts never happen: the shortest-plan
 distance splits exactly into independently minimized costs, one per variable, and every shortest plan to a given
 state makes the same number of flips of each variable (Remark \ref{rem:samevector}).
@@ -535,10 +549,15 @@ $V_L$ (Corollary \ref{cor:smallk}(1)). Every reachable state has $d = S$, by Cor
 Proposition \ref{prop:decomp}.
 
 **$k \ge 3$.** By Proposition \ref{prop:stretch}(2) and Corollary \ref{cor:smallk}(3), every reachable state satisfies
-$$d(s) \le \max d_{G(L,2)} + (k-2)(4L+7) = 36 + 22L + \tfrac{L(L+1)}{2} + (k-2)(4L+7) = D(L,k).$$
+$$
+\begin{aligned}
+d(s) &\le \max_{t\ \mathrm{reachable}} d_{G(L,2)}(t) + (k-2)(4L+7)\\
+     &= 36 + 22L + \tfrac{L(L+1)}{2} + (k-2)(4L+7) = D(L,k).
+\end{aligned}
+$$
 Equality holds at the state with the alternating track ending in 1, controller mask $22$ (odd $L$) or $31$ (even $L$),
-and all chain variables on. It projects to $s^*_L$, where both representatives have $\mu = 4L + 7$. Conversely,
-equality forces the projection $s'$ to attain $\max d_{G(L,2)}$, so $s'$ is the unique farthest state of $G(L,2)$,
+and all chain variables on. Its controller part projects to $s^*_L$, where both representatives have $\mu = 4L + 7$. Conversely,
+equality forces $d(s')=D(L,2)$, so the projection $s'$ is the unique farthest state of $G(L,2)$,
 which has both interior variables on. A mixed interior projects to representatives $(1, 0)$, and an all-off interior to
 $(0, 0)$, so the interior of $s$ is all on, and every other variable of $s$ agrees with $s'$. The farthest state is
 therefore unique. Part 3 of the theorem is Proposition \ref{prop:stretch}(3).
@@ -587,9 +606,11 @@ $k \le 4$ ($n \le 16$):
 - the number of reachable states;
 - for $n \le 13$, the identity $d = S$ at every reachable state, and the profile of Corollary \ref{cor:profile}.
 
+\Needspace{14\baselineskip}
+
 # A worked example: $L = 5$, $k = 2$, $n = 13$ {#sec:example}
 
-The farthest state has the alternating track $c_1\cdots c_5 = 10101$, controller mask $22$ (since $L = 5$ is odd), and
+The thirteen switches of the introduction form $G(5,2)$. The farthest state has the alternating track $c_1\cdots c_5 = 10101$, controller mask $22$ (since $L = 5$ is odd), and
 $x_1 = x_2 = z = 1$.
 
 - **Track.** The padded word $101010$ has changes at positions $5, 4, 3, 2, 1$, so $r = 5$, and the track bits flip
@@ -599,6 +620,9 @@ $x_1 = x_2 = z = 1$.
   13 times, and $h_0$ and $h_3$ 6 times: $4 \cdot 27 + 2 \cdot 13 + 2 \cdot 6 = 146$.
 - **Total.** $D(5, 2) = 146 + 15 = 161$. This exceeds $13^2/2 + 5.5\cdot 13 = 156$, the threshold of [4], and the earlier
   construction's $(13^2 + 11\cdot 13 - 50)/2 = 131$.
+
+The goal has nine bits on. In a shortest plan, the remaining $161-9=152$ flips form 76 pairs of
+opposite changes on individual variables. The profile shows exactly where this extra work occurs.
 
 With $k = 3$ copies instead ($n = 14$, keeping $L = 5$), the extra copy adds another 27 steps: $D(5,3) = 188$.
 
@@ -625,10 +649,12 @@ For $n \ge 11$, $D^* \ge M - 7/8$, and $M - 7/8 - (n^2/2 + Cn)$ is a quadratic i
 coefficient $8/7 - 1/2 = 9/14$. At $n = 13$, $D(5, 2) = 161$ (Section \ref{sec:example}).
 \end{proof}
 
+\Needspace{19\baselineskip}
+
 Table \ref{tab:compare} compares the bound with the earlier construction at its farthest state (Appendix B) and with
 the threshold of [4].
 
-\begin{table}[ht]
+\begin{table}[!ht]
 \centering
 \begin{tabular}{@{}rrrrr@{}}
 \toprule
@@ -689,15 +715,18 @@ growth rate of $\mathcal L(n)$ and, if it is quadratic, the optimal leading coef
 
 # Conclusion
 
-Stretching one variable of a known controller into an ordered chain turns the controller's repeated demands into work
-on linearly many variables. For every track length and number of chain copies, the resulting systems are determined exactly, including a unique
-farthest state: the
-farthest distance, the number of reachable states, and the exact split of every distance into independently minimized
-per-variable costs. Optimizing the split between track and chain gives
-$\mathcal L(n) \ge \lfloor (64n^2-136n-31)/56 \rfloor$ for $n \ge 10$. That more than doubles the leading coefficient
-of the strongest earlier construction we identified, and it refutes the conjectured bound $n^2/2 + Cn$. The proof is
-uniform in both parameters and rests on two certificates that take about a second to check. The same method gives an
-independent derivation of the earlier construction's distance.
+The thirteen-switch example illustrates the source of the lower bound. A switch may have to change
+repeatedly because other actions depend on its value. Stretching that switch into an ordered chain
+forces every interior copy to repeat those changes. Optimizing the division of variables between track
+and chain gives $\mathcal L(n) \ge \lfloor (64n^2-136n-31)/56 \rfloor$ for $n \ge 10$.
+The leading coefficient $8/7$ more than doubles the strongest earlier coefficient we identified and
+rules out the conjectured bound $n^2/2+Cn$ for every fixed $C$.
+
+For every $L,k \ge 1$, we identify the unique farthest reachable state, determine its distance and count
+all reachable states. We also show that all shortest plans to any one reachable state have the same
+per-variable flip counts. These formulas give exact benchmarks for checking both the length of a plan
+and how often it changes each variable. Whether every solvable instance of STRIPS$^1_1$ admits a
+polynomial-length plan remains open.
 
 # Code availability
 
@@ -709,19 +738,20 @@ The accompanying repository contains:
 - `optimize.py`, which checks the optimization of Section \ref{sec:optimize} for $8 \le n \le 1000$;
 - `check.py`, an independent shortest-plan checker, and example instances with real goals.
 
-The programs use only the Python 3 standard library and run in a few seconds; the final run used Python 3.13.1.
-Repository: `\url{https://github.com/Mind37/strips11-quadratic}`{=latex}. Archive:
-`\url{https://doi.org/10.5281/zenodo.25602356}`{=latex}, which resolves to the latest version (version 1.0.0 is
-10.5281/zenodo.25602357).
+The programs use only the Python 3 standard library. We ran the checks with Python 3.13.1.
+The code and examples used for this revision are archived in version 1.1.0
+(`\url{https://doi.org/10.5281/zenodo.25602666}`{=latex}).
+The project DOI `\url{https://doi.org/10.5281/zenodo.25602356}`{=latex} resolves to the latest archived release.
+The source repository is `\url{https://github.com/Mind37/strips11-quadratic}`{=latex}.
 
 # Acknowledgments {.unnumbered}
 
 The controller and track of Section \ref{sec:construction} are from the lean4-strips11 project [4], which also
 established a forced-write bound for its fixed goal. The software, computations and drafting of this paper were
 carried out with assistance from Anthropic Claude Opus 5.5. A second AI system, OpenAI Astra 6.3, drafted the
-first version of the uniform argument; that argument was then reviewed claim by claim and certified independently
-with the programs of the replication package. The author
-reviewed the work and takes full responsibility for it.
+first version of the uniform argument. The argument was then reviewed claim by claim, and the accompanying
+programs independently checked the finite computations it uses. The author reviewed the work and takes full
+responsibility for it.
 
 # References {.unnumbered}
 
@@ -764,7 +794,7 @@ F2 & $C$ closed under steps & yes & yes \\
 F3 & constant shifts on $H$; increments $h_0..h_3$; $h_4, x_j, z$; unit & 2,4,4,2; 8; 36 & 2,4,4,2; 8; 44 \\
 F4 & restricted seeding from $C$ at $1\to2$ and $2\to3$ & yes & yes \\
 F5 & unit $=$ sum of single-variable vectors, $r \le 3$ & yes & yes \\
-F6 & maxima on $R$ at $r = 0..3$ & 29, 47, 65, 83 & 36, 58, 80, 102 \\
+F6 & unique maxima on $R$ at $r = 0..3$ & 29, 47, 65, 83 & 36, 58, 80, 102 \\
 F6 & $s^*_1, s^*_2 \in R \cap H$ attain the maxima; interior bounds & yes & yes \\
 F6 & profile at $s^*_1$ and $s^*_2$ ($r+1, 2r+3, 2r+3, r+1$; $4r+7$) & yes & yes \\
 F7 & mixed-interior states & --- & 10 \\
@@ -787,6 +817,8 @@ an error, not a detection. The
 per-state vectors are written to `outputs/uniform_vectors.json`.
 
 The single command `python3 -I verify_all.py` runs everything in about two seconds and prints `ALL PASS`.
+
+\Needspace{23\baselineskip}
 
 # The original engine {#sec:engine}
 

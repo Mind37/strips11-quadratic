@@ -4,10 +4,11 @@
 
 Archived at Zenodo: [10.5281/zenodo.25602356](https://doi.org/10.5281/zenodo.25602356) always resolves to the latest
 version.
+- **[Version 1.1.0](https://doi.org/10.5281/zenodo.25602666)** archives revision 4 and the code and examples used in revision 5.
 - **Version 1.0.1** adds this DOI to the paper; the code is unchanged.
 - **Version 1.0.0** is [10.5281/zenodo.25602357](https://doi.org/10.5281/zenodo.25602357).
 
-*The paper is a draft for review (revision 4), December 24, 2026.*
+*The paper is a draft for review (revision 5), December 24, 2026.*
 
 In propositional STRIPS planning with one precondition and one effect per action (STRIPS¹₁), plan existence is
 NP-hard, and it is open whether it lies in NP. It would be, if every solvable instance had a plan of polynomial
