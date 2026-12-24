@@ -687,7 +687,9 @@ The accompanying repository contains:
 - `check.py`, an independent shortest-plan checker, and example instances with real goals.
 
 The programs use only the Python 3 standard library and run in a few seconds; the final run used Python 3.13.1.
-Repository: `\url{https://github.com/Mind37/strips11-quadratic}`{=latex}. [Archive DOI to be added.]
+Repository: `\url{https://github.com/Mind37/strips11-quadratic}`{=latex}. Archive:
+`\url{https://doi.org/10.5281/zenodo.25602356}`{=latex}, which resolves to the latest version (version 1.0.0 is
+10.5281/zenodo.25602357).
 
 # Acknowledgments {.unnumbered}
 
