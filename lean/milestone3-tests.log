@@ -1,0 +1,15 @@
+Reproduced All/Table.lean from the one-copy data
+Lean rejected one coordinate at phase two
+Lean rejected two-demand increment
+Lean rejected missing predecessor witnesses
+reproduced Data
+reproduced Routes
+Lean rejected unit potential
+Lean rejected flip potential
+Lean rejected loop action
+L3_k2_n11.txt: 24 actions, start, complete goal and distance 108 match
+L4_k4_n14.txt: 30 actions, start, complete goal and distance 180 match
+L5_k1_n12.txt: 26 actions, start, complete goal and distance 134 match
+L5_k2_n13.txt: 28 actions, start, complete goal and distance 161 match
+L6_k3_n15.txt: 32 actions, start, complete goal and distance 220 match
+L7_k2_n15.txt: 32 actions, start, complete goal and distance 218 match

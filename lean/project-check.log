@@ -1,0 +1,37 @@
+Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+✔ [9/20] Built Full.Task (2.0s)
+✔ [10/20] Built Full.Rules (380ms)
+✔ [11/20] Built Full.Sweep (462ms)
+✔ [12/20] Built Full.Order (599ms)
+✔ [13/20] Built Full.Lift (483ms)
+✔ [14/20] Built Full.Counts (457ms)
+✔ [15/20] Built Full.Lower (407ms)
+✔ [16/20] Built Full.Exact (354ms)
+✔ [17/20] Built Full.Optimize (411ms)
+✔ [18/20] Built Full.Finite (314ms)
+✔ [19/20] Built Full (307ms)
+Build completed successfully (20 jobs).
+'StripsPilot.verified' depends on axioms: [propext]
+'StripsPilot.controller_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+StripsPilot.controller_lower_bound {r n x : Nat} (w : StripsPilot.Walk (StripsPilot.target (r % 2 == 1)) r n x) :
+  18 * r + 29 ≤ n ∧ 4 * r + 7 ≤ x
+'StripsPilot.controller_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+StripsPilot.controller_exact (r : Nat) :
+  StripsPilot.Walk (StripsPilot.target (r % 2 == 1)) r (18 * r + 29) (4 * r + 7) ∧
+    ∀ (n x : Nat), StripsPilot.Walk (StripsPilot.target (r % 2 == 1)) r n x → 18 * r + 29 ≤ n ∧ 4 * r + 7 ≤ x
+'StripsPilot.Full.constructed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripsPilot.Full.designated_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripsPilot.Full.finite_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripsPilot.Full.family_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripsPilot.Full.main_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripsPilot.Full.no_half_quadratic_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+StripsPilot.Full.constructed (k L : Nat) (hk : 0 < k) (hl : 0 < L) :
+  Minimum (materialize ⋯ (goal k L)) (L * (L + 1) / 2 + (14 + 4 * k) * L + 22 + 7 * k)
+StripsPilot.Full.finite_family (k L : Nat) (hk : 0 < k) (hl : 0 < L) :
+  ∃ T, Minimum T (tri L + (14 + 4 * k) * L + 22 + 7 * k)
+StripsPilot.Full.main_bound (n : Nat) (hn : 10 ≤ n) : ∃ T, Minimum T ((64 * n * n - 136 * n - 31) / 56)
+StripsPilot.Full.counterexamples (C n : Nat) (hn : 2 * C + 10 ≤ n) :
+  ∃ T, (∃ p, Solves T p) ∧ ∀ (p : List (Op n)), Solves T p → n * n + 2 * C * n < 2 * p.length
+StripsPilot.Full.no_half_quadratic_bound :
+  ¬∃ C,
+      ∀ (n : Nat) (T : StripsPilot.Full.Task n), (∃ p, Solves T p) → ∃ p, Solves T p ∧ 2 * p.length ≤ n * n + 2 * C * n

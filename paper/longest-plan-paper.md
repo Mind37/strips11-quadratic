@@ -35,9 +35,9 @@ abstract: |
   track length $L \ge 1$ and number $k \ge 1$ of interior chain variables, the resulting system has a unique farthest
   reachable state at distance $L(L+1)/2 + (14+4k)L + 22 + 7k$. Exactly $(35+10k)\,2^L$ states are reachable.
   The distance from the start to each of them equals the sum of the
-  per-variable minimum flip counts. The proof combines an exact reduction of the track to demands, a finite
-  certificate with an induction, and projection and expansion; it also rederives the earlier construction's
-  distance. The polynomial-length question remains open.
+  per-variable minimum flip counts. The proof reduces arbitrary chain lengths to a single interior
+  variable. We formalize the three family results and the optimized lower bound in Lean 4.
+  The polynomial-length question remains open.
 ---
 
 # Introduction
@@ -121,10 +121,12 @@ constructions; neither is known to be optimal.
 4. The total is about $L^2/2 + 4kL$. With $L + k \approx n$, the best split is $L \approx 4n/7$, which gives
    $\tfrac87 n^2$.
 
-The technical work is showing that nothing shorter exists. We do this with an exact reduction of the track to demands
-(Section \ref{sec:track}), a finite certificate with an induction for two small controllers
-(Section \ref{sec:controller}), and projection and expansion arguments for arbitrary chain lengths
-(Section \ref{sec:stretch}). Section \ref{sec:example} works through one case.
+We reduce the track to demands (Section \ref{sec:track}) and analyze a seven-variable controller
+by a finite computation and induction (Section \ref{sec:controller}). A single representative of
+the interior chain suffices even when the copies end in different states. In that case, a final
+partial sweep attains the minimum for every copy (Section \ref{sec:stretch}).
+Section \ref{sec:example} works through the thirteen-switch example. Theorem \ref{thm:main}
+and Corollary \ref{cor:floor} have been verified in Lean 4 (Section \ref{sec:lean}).
 
 Part 3 of Theorem \ref{thm:main} is stronger than the lower bound needs, and it is unusual. Minimizing the flips of one
 variable can force extra flips of another, so $d(s)$ can exceed $\sum_v \mu_v(s)$. Example \ref{ex:coord}
@@ -137,7 +139,7 @@ and a Lean proof of a forced-write bound for a fixed goal, are all from lean4-st
 
 - the stretching of $h_4$;
 - the exact analysis of the two-parameter family;
-- the optimization;
+- the optimization and a Lean formalization of the family results and lower bound;
 - the independent derivation of the earlier formula in Appendix B.
 
 # Preliminaries
@@ -327,7 +329,10 @@ Lemma \ref{lem:trackub}, reaches $(s, w)$. The track variables attain $r_i$ by t
 For every $w$, $r \le L$ and $\sum_i r_i \le L(L+1)/2$. Both are equalities for the alternating word ending in 1
 ($w_i = 1$ exactly when $L - i$ is even). The alternating word ending in 0 needs only $L - 1$ demands.
 
-# The controller for $k \in \{1, 2\}$ {#sec:controller}
+# The controller with one interior variable {#sec:controller}
+
+Throughout this section $k=1$. Write $x=x_1$ for the sole interior variable. We need the
+costs at every controller endpoint because projecting a longer chain can leave $x$ either on or off.
 
 **Recurrence.** For an assignment $\alpha$ of values in $[0,\infty]$ to controller states, let $\mathrm{cl}^\kappa(\alpha)$
 be its shortest-path closure under cost $\kappa$: the value at $s$ is the least $\alpha(t)$ plus walk cost from $t$ to
@@ -361,44 +366,36 @@ Together these make the values on $H$ shift by a constant every two demands whil
 is what lets a finite computation decide the behaviour for all $r$.
 
 **The certificate.** Let the collection $\mathcal K$ consist of the unit cost and the single-variable costs $(v)$ for
-each of the $k + 6$ controller variables. The vectors $V^\kappa_0, \dots, V^\kappa_3$ for $\kappa \in \mathcal K$ are
-computed on the controller graphs for $k = 1$ and $k = 2$, which have 128 and 256 states. Let $R$ be the set of
+each of the seven controller variables. We compute $V^\kappa_0,\dots,V^\kappa_3$ for each
+$\kappa\in\mathcal K$ on the 128 assignments of this controller. Let $R$ be the set of
 reachable controller states. Let $H$ be the set of states in $R$ where the unit vector satisfies $V_3 > V_1$, and let
 $C = R \mathbin{\backslash} H$. Maxima of controller costs are taken over $R$. Let $s^*_r$ be the controller state with all chain variables on and $h_0,\dots,h_4$ given
 by the mask $22$ ($h_1, h_2, h_4$ on; $h_0$ is the low bit) for odd $r$, and by $31$ for even $r$.
 
 \begin{proposition}[finite facts]\label{prop:cert}
-For $k \in \{1, 2\}$:
+The one-copy controller has the following properties.
 \begin{enumerate}
 \item[(F1)] For every $\kappa \in \mathcal K$, the vectors $V^\kappa_0,\dots,V^\kappa_3$ are finite precisely on $R$, with
-  $|R| = 45$ ($k=1$) and $55$ ($k=2$); $|C| = 9$ and $10$; $|H| = 36$ and $45$.
+  $|R|=45$, $|C|=9$ and $|H|=36$.
 \item[(F2)] $C$ is closed under steps: no step leads from $C$ into $H$.
 \item[(F3)] For every $\kappa \in \mathcal K$, $V^\kappa_3 = V^\kappa_1$ on $C$, and $V^\kappa_3 = V^\kappa_1 +
-  \Delta_\kappa$ on $H$ for a constant $\Delta_\kappa \ge 0$. In the order $h_0, h_1, h_2, h_3, h_4, x_1, \dots, x_k, z$,
-  the single-variable constants are $2, 4, 4, 2$ followed by $k + 2$ copies of $8$. The unit constant is their sum,
-  $28 + 8k$ (36 and 44).
+  \Delta_\kappa$ on $H$ for a constant $\Delta_\kappa \ge 0$. In the order $h_0,h_1,h_2,h_3,h_4,x,z$,
+  the increments are $2,4,4,2,8,8,8$. Their sum is the unit increment $\Delta=36$.
 \item[(F4)] For every $\kappa \in \mathcal K$, restricting the seeds to $C$ in the transitions $1 \to 2$ and $2 \to 3$
   gives the same values on $C$.
 \item[(F5)] At $r = 0, 1, 2, 3$, the unit vector equals the sum of the single-variable vectors, pointwise.
-\item[(F6)] The largest unit values on $R$ at $r = 0, \dots, 3$ are $29, 47, 65, 83$ ($k = 1$) and $36, 58, 80, 102$
-  ($k = 2$). At each of these four phases the largest unit value is attained by exactly one state of $R$. For $r = 1, 2$, that state is
-  $s^*_r$, and it lies in $H$. For every
-  interior variable $x_j$:
-  \begin{itemize}
-  \item $\max V^{(x_j)}_0 = 7$;
-  \item $V^{(x_j)}_r \le 4r + 7$ on $R$ for $r = 0, \dots, 3$;
-  \item $V^{(x_j)}_r(s^*_r) = 4r + 7$ for $r = 1, 2, 3$.
-  \end{itemize}
-  At $s^*_1$ and $s^*_2$ the single-variable values are, in the order $h_0, \dots, h_3$, then $h_4, x_1, \dots, x_k, z$:
-  $r+1,\ 2r+3,\ 2r+3,\ r+1$, then $4r+7$ for each of the $k+2$ chain variables.
-\item[(F7)] For $k = 2$, exactly $10$ states of $R$ have $x_1 \ne x_2$.
+\item[(F6)] The largest unit values for $r=0,1,2,3$ are $29,47,65,83$, each attained uniquely.
+  For $r=1,2$ the maximizer is $s^*_r\in H$. At all four phases $V^{(x)}_r\le 4r+7$ on $R$.
+  At $s^*_r$ for $r=1,2$ the minima in the order above are
+  $r+1,2r+3,2r+3,r+1,4r+7,4r+7,4r+7$.
+\item[(F7)] Exactly ten states in $R$ have $h_4=1$, $x=0$ and $z=0$.
 \end{enumerate}
 \end{proposition}
 
 These are finite computations, checked by `certificate.py` (Appendix A gives a check-by-check map).
 
 \begin{lemma}[induction]\label{lem:induction}
-Let $k \in \{1,2\}$, $\kappa \in \mathcal K$ and $r \ge 1$, and write $r = p + 2t$ with $p \in \{1,2\}$. Then
+Let $\kappa \in \mathcal K$ and $r \ge 1$, and write $r = p + 2t$ with $p \in \{1,2\}$. Then
 $V^\kappa_r = V^\kappa_p$ on $C$, and $V^\kappa_r = V^\kappa_p + t\,\Delta_\kappa$ on $H$.
 \end{lemma}
 
@@ -420,13 +417,13 @@ The support stays $R$, so every reachable controller state can supply arbitraril
 \end{proof}
 
 \begin{corollary}\label{cor:smallk}
-For $k \in \{1,2\}$ and every $r \ge 0$:
+For every $r\ge0$ in the one-copy controller,
 \begin{enumerate}
-\item $\max_{s \in R} V_r(s) = 22 + 7k + (14 + 4k)\,r$, attained only at $s^*_r$ when $r \ge 1$;
+\item $\max_{s \in R} V_r(s) = 29+18r$, attained only at $s^*_r$ when $r \ge 1$;
 \item $V_r = \sum_v V^{(v)}_r$ pointwise on $R$, the sum running over the controller variables;
-\item $V^{(x_j)}_r \le 4r + 7$ for every interior variable, with equality at $s^*_r$ when $r \ge 1$;
+\item $V^{(x)}_r \le 4r + 7$ on $R$, with equality at $s^*_r$ when $r \ge 1$;
 \item for $r \ge 1$, the single-variable values at $s^*_r$ are $r+1,\ 2r+3,\ 2r+3,\ r+1$ for $h_0, \dots, h_3$, and
-  $4r + 7$ for $h_4$, each $x_j$ and $z$.
+  $4r + 7$ for $h_4$, $x$ and $z$.
 \end{enumerate}
 \end{corollary}
 
@@ -435,8 +432,8 @@ For $r = 0$, parts 1 and 2 are (F6) and (F5), and part 3 is the $r = 0$ bound of
 $r = p + 2t$ as in Lemma \ref{lem:induction}.
 \begin{itemize}
 \item \textbf{Part 2.} It holds at $p$ by (F5), and the increments of (F3) sum to the unit increment.
-\item \textbf{Part 3.} By the lemma, $V^{(x_j)}_r = V^{(x_j)}_p + 8t$ on $H$ and $V^{(x_j)}_p$ on $C$. Since
-  $V^{(x_j)}_p \le 4p + 7$ (F6), both are at most $4r + 7$. Equality holds at $s^*_p \in H$ (F6), and $s^*_r = s^*_p$
+\item \textbf{Part 3.} By the lemma, $V^{(x)}_r = V^{(x)}_p + 8t$ on $H$ and $V^{(x)}_p$ on $C$. Since
+  $V^{(x)}_p \le 4p + 7$ (F6), both are at most $4r + 7$. Equality holds at $s^*_p \in H$ (F6), and $s^*_r = s^*_p$
   because $r \equiv p \pmod 2$.
 \item \textbf{Part 4.} At $s^*_p \in H$ the values are those of (F6), and each grows by its increment of (F3) per two
   demands: $2, 4, 4, 2$ and $8$. This gives the stated linear forms.
@@ -453,126 +450,119 @@ such a walk *simultaneously minimal*.
 
 # Stretching to every chain length {#sec:stretch}
 
-Fix $k \ge 3$ and a reachable target state $s$ of $G(L,k)$, and compare with the reference system $G(L,2)$. By the prefix
-property, the interior $x_1\cdots x_k$ of $s$ has one of three forms:
+One interior variable suffices to analyze a chain of any length. To bound the flips of a particular
+copy, we keep that copy and delete the others. To attain all the bounds together, we first make the
+copies agree. If the target is mixed, one final sweep over part of the chain finishes the plan.
 
-- all off;
-- all on;
-- a run of $p \ge 1$ ones followed by $q = k - p \ge 1$ zeros.
+Write $x$ for the sole interior variable of $G(L,1)$. Call all variables other than the interior
+copies *exterior*, including $h_4$, $z$ and the track. For a full state $u$ of $G(L,k)$ let $u_b$
+be the state of $G(L,1)$ with the same exterior and $x=b$. Use $d_1$ and $\mu^1$ for distances
+and minima in $G(L,1)$. By Proposition \ref{prop:decomp} and Corollary \ref{cor:smallk}(2),
+every reachable $u_b$ admits a plan attaining all its minima simultaneously.
 
-**The projection determined by $s$.** Keep every non-interior variable, including the whole track. From the interior
-keep two *representatives*, chosen from the interior pattern of $s$: in the mixed case, one from each run; in the
-uniform cases, any two, regarded as a split into blocks of sizes $p$ and $q$ with $p, q \ge 1$. These two indices are
-then fixed. Intermediate states of a plan ending at $s$ are projected with the same two indices, even though their
-own interior patterns may differ.
-
-\begin{lemma}[projection]\label{lem:proj}
-Fix two interior indices $a < b$. From any reachable state of $G(L,k)$, a step maps under the projection that keeps
-$x_a$ and $x_b$ (as the interior variables of $G(L,2)$) either to a step of $G(L,2)$ or to no change. Hence every plan
-of $G(L,k)$ projects to a plan of $G(L,2)$, with every flip of a kept variable preserved.
+\begin{lemma}[projection and expansion]\label{lem:proj}
+Fix $1 \le j \le k$. Every plan of $G(L,k)$ projects to a plan of $G(L,1)$ by retaining $x_j$ as $x$,
+preserving all flips of the retained variables. Conversely, a plan of $G(L,1)$ expands to a plan
+of $G(L,k)$ in which each copy flips as often as $x$ and all exterior flip counts are preserved.
 \end{lemma}
 
 \begin{proof}
-Steps of non-chain variables involve only non-interior variables, by isolation, so they map to themselves. Now
-consider a step of a chain variable.
-\begin{itemize}
-\item \textbf{$h_4$ turns on} through a controller action, which is unchanged. \textbf{$h_4$ turns off} through
-  $-x_1 \to -h_4$. This needs $x_1 = 0$, so by the prefix form every interior variable is off, including $x_a$, and
-  $-x_a \to -h_4$ applies in $G(L,2)$.
-\item \textbf{$z$ turns off} through a controller action, which is unchanged. \textbf{$z$ turns on} through
-  $+x_k \to +z$, which needs $x_k = 1$; then every interior variable is on, including $x_b$.
-\item \textbf{A kept interior variable turns on.} It needs its predecessor on, so by the prefix form every earlier chain
-  variable is on, including the previous kept variable ($h_4$ or $x_a$).
-\item \textbf{A kept interior variable turns off.} It needs its successor off, so every later chain variable is off,
-  including the next kept variable ($x_b$ or $z$).
-\item \textbf{Steps of other interior variables} map to no change.
-\end{itemize}
-The prefix form holds at every reachable state, whatever its own interior pattern, so the argument does not depend on
-how $a$ and $b$ were chosen.
+In projection, omit the steps of the deleted copies. When $x_j$ turns on, its predecessor is on,
+so the prefix property gives $h_4=1$. When $x_j$ turns off, its successor is off, so $z=0$.
+Thus the corresponding flip of $x$ is legal. Turning $h_4$ off requires $x_1=0$, which implies
+$x_j=0$. Turning $z$ on requires $x_k=1$, which implies $x_j=1$. No other exterior action
+reads an interior variable.
+
+For expansion, replace each change of $x$ by a sweep of all $k$ copies. Turn them on from
+left to right, starting with $h_4=1$, or off from right to left, starting with $z=0$. Each step
+after the first reads the copy just changed. Between sweeps the copies agree, so the boundary
+tests for $h_4$ and $z$ still hold whenever required.
 \end{proof}
 
-\begin{lemma}[expansion]\label{lem:exp}
-Let $P$ be a plan of $G(L,2)$, and let $p + q = k$ with $p, q \ge 1$. Replace each flip of $x_1$ with flips of a block
-of $p$ copies, and each flip of $x_2$ with flips of a block of $q$ copies, turning blocks on from left to right and off
-from right to left. The result is a plan of $G(L,k)$. Each copy flips exactly as often as its representative did, and
-every other variable is unchanged.
+\begin{lemma}[two choices of endpoint]\label{lem:toggle}
+Suppose $h_4=1$ and $z=0$ in the prescribed exterior, and at least one of $u_0,u_1$ is reachable.
+Then both are reachable, and
+\[
+  \mu^1_v(u_0)=\mu^1_v(u_1)\quad(v\text{ exterior}),\qquad
+  \big|\mu^1_x(u_0)-\mu^1_x(u_1)\big|=1.
+\]
 \end{lemma}
 
 \begin{proof}
-By induction along $P$, each block equals its representative at the start of every replaced step.
-\begin{itemize}
-\item \textbf{First block on.} The first copy needs $h_4$ on, as the original step did. Later copies need their
-  predecessors, which were just set.
-\item \textbf{Second block on.} It needs the last copy of the first block on. The original step needed $x_1 = 1$, and
-  the first block is all on.
-\item \textbf{Second block off.} Its last copy needs $z$ off, as the original step did. Earlier copies need their
-  successors, which were just cleared.
-\item \textbf{First block off.} Its last copy needs the second block's first copy off. The original step needed
-  $x_2 = 0$, and the second block is all off.
-\item \textbf{Boundary steps.} $h_4$ turning off needs $x_1$ off, and $z$ turning on needs $x_k$ on. Both hold because
-  the adjacent block is entirely off, or entirely on, at that moment.
-\item \textbf{Other steps} see only $h_4$, $z$ and non-chain variables, which are unchanged.
-\end{itemize}
-All copies start off, as their representatives do.
+The actions $+h_4\to+x$ and $-z\to-x$ allow a final step in either direction between
+the two endpoints. Appending this step to a plan minimizing the flips of $v$ leaves that
+count unchanged for every exterior $v$. Applying the argument in both directions gives equality.
+For $x$ the same argument bounds the difference by one. Since $x$ starts off, the minimum is
+even at $u_0$ and odd at $u_1$, so the difference is exactly one.
 \end{proof}
 
-\begin{proposition}\label{prop:stretch}
-Let $s$ be a reachable state of $G(L,k)$ with $k \ge 3$, let $s'$ be its projection, and let $\rho_1$ and $\rho_2$ be
-the representatives, with blocks of sizes $p$ and $q$. Then:
-\begin{enumerate}
-\item $\mu_v(s) = \mu_v(s')$ for every non-interior variable $v$, and $\mu_{x_j}(s) = \mu_{\rho}(s')$ for an interior
-  $x_j$ in the block of representative $\rho$;
-\item $d(s) = d(s') + (p-1)\mu_{\rho_1}(s') + (q-1)\mu_{\rho_2}(s')$;
-\item $d(s) = S(s)$.
-\end{enumerate}
+\begin{proposition}[one representative]\label{prop:stretch}
+Let $u$ be reachable in $G(L,k)$ and put $b_j=u(x_j)$. Among the values occurring in the interior,
+choose $b$ minimizing $a_b=\mu^1_x(u_b)$. Write $m$ for the number of copies with $b_j\ne b$.
+Then
+\begin{align*}
+  \mu_v(u)&=\mu^1_v(u_b) &&(v\text{ exterior}),\\
+  \mu_{x_j}(u)&=\mu^1_x(u_{b_j}) &&(1\le j\le k),\\
+  d(u)&=d_1(u_b)+(k-1)a_b+m=\sum_v\mu_v(u).
+\end{align*}
 \end{proposition}
 
 \begin{proof}
-For the lower bounds, project any plan to $s$ (Lemma \ref{lem:proj}). When bounding $x_j$, choose $x_j$ itself as its
-block's representative; any member of a block can be chosen, and the projected state is the same. The projection keeps
-every flip of the variable being bounded. For part 2, a plan's length equals its projection's length plus the flips of
-the $k - 2$ unrepresented copies, and each copy flips at least its representative's $\mu$, by part 1.
+Project onto each $x_j$ in turn. This proves reachability of every endpoint used in the
+statement and gives the stated lower bounds for the individual counts. For a mixed interior,
+the prefix property forces $h_4=1$ and $z=0$, so Lemma \ref{lem:toggle} applies.
 
-For the upper bounds, expand a simultaneously minimal plan to $s'$ (Lemma \ref{lem:exp}). Such a plan exists by
-Corollary \ref{cor:smallk}(2) and Proposition \ref{prop:decomp}, and expansion attains every bound at once. Part 3
-follows from parts 1 and 2 together with $d(s') = S(s')$.
+Expand a simultaneously minimal plan to $u_b$. The exterior counts are already minimal,
+and each copy has flipped $a_b$ times. If $m=0$ the plan is complete. Otherwise the target
+interior is $1^p0^{k-p}$ with $0<p<k$. If $b=0$, turn on the first $p$ copies from left to
+right. If $b=1$, turn off the last $k-p$ copies from right to left. The same boundary
+conditions enable these partial sweeps. Exactly the $m$ disagreeing copies flip once more.
+By Lemma \ref{lem:toggle} each needs precisely that extra flip. Thus one plan attains all the
+lower bounds. Expansion and the final sweep add $(k-1)a_b+m$ steps.
 \end{proof}
+
+**A mixed endpoint.** Take $k=3$, leave the track off and require exactly $h_1,h_4,x_1,x_2$
+to be on. The interior pattern is $110$. In the one-copy system the sequence of effects
+$+h_4,+x,+z,+h_1,-z$ reaches $u_1$ in five steps. Each is necessary because setting $h_1$
+requires $z$, which must then be cleared. Thus $d_1(u_1)=5$ and $a_1=1$. Ending with $x$
+off requires one further flip, so $a_0=2$. Expanding from $u_1$ gives $111$ and clearing
+$x_3$ finishes the plan in $5+2\cdot1+1=8$ steps.
 
 # Proof of the main theorem
 
-**$k \in \{1, 2\}$.** By Proposition \ref{prop:decomp} and Corollary \ref{cor:smallk},
-$d(s, w) = V_{r(w)}(s) + \sum_i r_i(w)$. Here $V_r(s) \le \max_{R} V_L$ for $r \le L$, since $V_r \le V_L$ pointwise, and
-$\sum_i r_i \le L(L+1)/2$, with equality only when every position of the padded word is a change, that is, only for the
-alternating word ending in 1, which also has $r = L$. So the maximum over reachable states is
-$22 + 7k + (14+4k)L + L(L+1)/2$, and it is attained only by that word together with the unique maximizer $s^*_L$ of
-$V_L$ (Corollary \ref{cor:smallk}(1)). Every reachable state has $d = S$, by Corollary \ref{cor:smallk}(2) and
-Proposition \ref{prop:decomp}.
-
-**$k \ge 3$.** By Proposition \ref{prop:stretch}(2) and Corollary \ref{cor:smallk}(3), every reachable state satisfies
+**Distance and uniqueness.** For a reachable one-copy endpoint with track word $w$, put $r=r_1(w)$.
+By Proposition \ref{prop:decomp} and Corollary \ref{cor:smallk},
 $$
-\begin{aligned}
-d(s) &\le \max_{t\ \mathrm{reachable}} d_{G(L,2)}(t) + (k-2)(4L+7)\\
-     &= 36 + 22L + \tfrac{L(L+1)}{2} + (k-2)(4L+7) = D(L,k).
-\end{aligned}
+d_1(u_b)\le 29+18r+\sum_i r_i(w)\le D(L,1),\qquad
+\mu^1_x(u_b)\le 4r+7\le 4L+7.
 $$
-Equality holds at the state with the alternating track ending in 1, controller mask $22$ (odd $L$) or $31$ (even $L$),
-and all chain variables on. Its controller part projects to $s^*_L$, where both representatives have $\mu = 4L + 7$. Conversely,
-equality forces $d(s')=D(L,2)$, so the projection $s'$ is the unique farthest state of $G(L,2)$,
-which has both interior variables on. A mixed interior projects to representatives $(1, 0)$, and an all-off interior to
-$(0, 0)$, so the interior of $s$ is all on, and every other variable of $s$ agrees with $s'$. The farthest state is
-therefore unique. Part 3 of the theorem is Proposition \ref{prop:stretch}(3).
+Equality in the distance bound requires the alternating track ending in 1, since each
+$r_i(w)\le L-i+1$ and equality throughout requires every adjacent pair of the padded word
+to differ. Then $r=L\ge1$, and the unique maximizing controller is $s^*_L$.
+Reachability follows from Lemma \ref{lem:induction} and Proposition \ref{prop:decomp}.
 
-**Reachable states.** A track word $w$ needs $r(w) \le L$ opportunities. Every controller state in $R$ supports
-arbitrarily many (Lemma \ref{lem:induction}), so every pair of a reachable controller state and a track word is
-reachable. For $k = 1$ there are $45 \cdot 2^L$ such states. For $k \ge 2$, projection and expansion put the reachable
-controller states in correspondence with those of $k = 2$:
+Now keep any one copy, say $x_1$. Proposition \ref{prop:stretch} and Lemma \ref{lem:toggle}
+give the same exterior minima for either occurring value, so
+$$
+d(u)=d_1(u_{b_1})+\sum_{j=2}^k \mu^1_x(u_{b_j})
+\le D(L,1)+(k-1)(4L+7)=D(L,k).
+$$
+Equality forces the projection onto $x_1$ to be the one-copy maximizer. In particular $z=1$,
+so the prefix property forces every copy on. Conversely, expanding the one-copy maximizer
+reaches this state, and each copy has minimum $4L+7$ by Corollary \ref{cor:smallk}(3).
+This proves uniqueness and the distance formula. The sum identity for every reachable state
+is part of Proposition \ref{prop:stretch}.
 
-- the $10$ mixed ones, which have $x_1 = 1$ and $x_2 = 0$ (F7), lift to $k - 1$ split points each;
-- the other $45$ lift uniquely.
+**Reachable states.** Every one-copy controller state in $R$ supports every track word by
+Lemma \ref{lem:induction} and Proposition \ref{prop:decomp}. Fix a word. Projection and
+expansion give exactly $45$ states with uniform interior, one for each controller state
+in $R$. For a mixed interior, projecting onto the last copy gives $x=0$, $h_4=1$ and $z=0$.
+There are exactly ten such controller states by (F7). Each lifts to every split
+$1^p0^{k-p}$ with $1\le p<k$, by expanding from $x=0$ and turning on the first $p$ copies.
+The last-copy projection and the split recover the choices uniquely. Thus there are
+$45+10(k-1)=35+10k$ states per word, giving $(35+10k)2^L$ in all.
 
-That gives $55 + 10(k-2) = 35 + 10k$ controller states, and $(35 + 10k)\,2^L$ states in all. This completes the proof of
-Theorem \ref{thm:main}. \qed
-
+\Needspace{10\baselineskip}
 \begin{corollary}[profile of the farthest state]\label{cor:profile}
 Let $g$ be the unique farthest state. For all $L, k \ge 1$,
 $$\mu_{h_0}(g) = \mu_{h_3}(g) = L + 1,\qquad \mu_{h_1}(g) = \mu_{h_2}(g) = 2L + 3,$$
@@ -580,9 +570,9 @@ $$\mu_{h_4}(g) = \mu_{x_j}(g) = \mu_z(g) = 4L + 7,\qquad \mu_{c_i}(g) = L - i + 
 \end{corollary}
 
 \begin{proof}
-For $k \le 2$, combine Proposition \ref{prop:decomp}(2) with Corollary \ref{cor:smallk}(4), with $r = L$. For
-$k \ge 3$, Proposition \ref{prop:stretch}(1) transfers the values from the projection, and each copy has its
-representative's value. The track values are $r_i = L - i + 1$ for the alternating word ending in 1.
+At the maximizing state the interior is uniformly on. Proposition \ref{prop:stretch}
+therefore transfers the one-copy counts from Proposition \ref{prop:decomp}(2) and
+Corollary \ref{cor:smallk}(4) with $r=L$ to all $k$ copies. The track values are $r_i = L - i + 1$ for the alternating word ending in 1.
 \end{proof}
 
 Summing the profile shows where the length comes from:
@@ -615,7 +605,8 @@ $x_1 = x_2 = z = 1$.
 
 - **Track.** The padded word $101010$ has changes at positions $5, 4, 3, 2, 1$, so $r = 5$, and the track bits flip
   $r_1, \dots, r_5 = 5, 4, 3, 2, 1$ times: 15 track steps (Lemmas \ref{lem:tracklb} and \ref{lem:trackub}).
-- **Controller.** Five demands cost $V_5(s^*_5) = 36 + 22 \cdot 5 = 146$ controller steps (Corollary \ref{cor:smallk}).
+- **Controller.** The one-copy controller costs $29+18\cdot5=119$ steps by Corollary \ref{cor:smallk}.
+  The second copy adds $4\cdot5+7=27$ steps by Proposition \ref{prop:stretch}, giving $146$ controller steps.
   By Corollary \ref{cor:profile}, $h_4$, $x_1$, $x_2$ and $z$ each flip $4 \cdot 5 + 7 = 27$ times, $h_1$ and $h_2$
   13 times, and $h_0$ and $h_3$ 6 times: $4 \cdot 27 + 2 \cdot 13 + 2 \cdot 6 = 146$.
 - **Total.** $D(5, 2) = 146 + 15 = 161$. This exceeds $13^2/2 + 5.5\cdot 13 = 156$, the threshold of [4], and the earlier
@@ -680,6 +671,8 @@ $L = 1, \dots, 7$ ends as $35n - 307$, which ties the engine at $n = 47$ and fal
 bound needs $L$ to grow with $n$, which is why the uniform analysis is needed.
 \end{remark}
 
+\Needspace{12\baselineskip}
+
 # Discussion
 
 **Small values.** For $n = 8$ and $9$ the construction gives only 48 and 68. Other explicit systems do better. The
@@ -728,21 +721,48 @@ per-variable flip counts. These formulas give exact benchmarks for checking both
 and how often it changes each variable. Whether every solvable instance of STRIPS$^1_1$ admits a
 polynomial-length plan remains open.
 
-# Code availability
+\Needspace{11\baselineskip}
 
-The accompanying repository contains:
+# Formal verification and reproducibility {#sec:lean}
 
-- `verify_all.py`, a single command that runs everything below and checks every example;
-- `certificate.py`, which checks Proposition \ref{prop:cert}, Proposition \ref{prop:engine}, the profile of
-  Corollary \ref{cor:profile} and the full-system breadth-first checks, and tests three corrupted variants;
-- `optimize.py`, which checks the optimization of Section \ref{sec:optimize} for $8 \le n \le 1000$;
-- `check.py`, an independent shortest-plan checker, and example instances with real goals.
+**Lean verification.** The theorem \texttt{StripsPilot.Full.All.main} in \texttt{All.lean}
+proves all three parts of Theorem \ref{thm:main} for every positive $k,L$. It uses a finite
+list of actions on $L+k+6$ Boolean addresses. The formal semantics permit an enabled action
+to write a value already held. Such a step consumes one action and makes no flip. Deleting
+it preserves executability and the endpoint, so allowing these steps leaves all minima unchanged.
 
-The programs use only the Python 3 standard library. We ran the checks with Python 3.13.1.
-The code and examples used for this revision are archived in version 1.1.0
-(`\url{https://doi.org/10.5281/zenodo.25602666}`{=latex}).
-The project DOI `\url{https://doi.org/10.5281/zenodo.25602356}`{=latex} resolves to the latest archived release.
-The source repository is `\url{https://github.com/Mind37/strips11-quadratic}`{=latex}.
+The formal proof checks the controller costs by a second method. Candidate flip counts for
+phases 0, 1 and 2 and their two-demand increments define a label for each variable.
+Lean checks that an action increases a label by at most its charge to that variable, and
+that a permitted observation cannot increase any label. Starting with zero labels, these
+inequalities give lower bounds along every walk. In the reverse direction, every listed
+state and phase other than the initial pair has a predecessor attaining equality in all
+coordinates. Either a controller step decreases the sum of the labels by one when traced
+backwards, or an observation decreases the phase by one. Induction on their sum yields
+a walk attaining every bound. Comparing both initial values and increments extends the
+finite checks to all phases. The formalization also checks the endpoint identities in
+Lemma \ref{lem:toggle} directly from the labels.
+
+The theorem \texttt{goalProfile} proves Corollary \ref{cor:profile} in the model counting
+actual changes. In \texttt{Full.lean}, \texttt{main\_bound} proves Corollary \ref{cor:floor}
+by exhibiting a finite task at the stated length. For every natural $C$, \texttt{counterexamples}
+proves the strict inequality of Corollary \ref{cor:refute} for every $n\ge 2C+10$.
+For a real constant, take a nonnegative integer at least as large. This last observation
+and the separate derivation in Appendix B are outside the formalization.
+
+**Reproduction.** Run \texttt{./verify.sh} in the accompanying \texttt{lean/} directory
+with Lean 4.33.1. The build uses the standard library and requires no Python execution.
+The kernel checks the supplied data. The axiom audit for the main results reports only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+In the repository root, run \texttt{python3 -I verify\_all.py} to reproduce the
+finite computations, optimization checks and examples with the Python standard library.
+The checks include deliberate corruptions and independent breadth-first searches.
+
+**Version information.** The earlier Python programs and examples are archived in
+version 1.1.0 (\url{https://doi.org/10.5281/zenodo.25602666}). The Lean proof and
+revised one-copy certificate postdate that archive.
+The project repository is \url{https://github.com/Mind37/strips11-quadratic}.
 
 # Acknowledgments {.unnumbered}
 
@@ -750,8 +770,10 @@ The controller and track of Section \ref{sec:construction} are from the lean4-st
 established a forced-write bound for its fixed goal. The software, computations and drafting of this paper were
 carried out with assistance from Anthropic Claude Opus 5.5. A second AI system, OpenAI Astra 6.3, drafted the
 first version of the uniform argument. The argument was then reviewed claim by claim, and the accompanying
-programs independently checked the finite computations it uses. The author reviewed the work and takes full
-responsibility for it.
+programs independently checked the finite computations it uses. OpenAI Codex assisted with the Lean formalization
+and the one-representative proof in this revision. The author takes responsibility for the paper.
+
+\Needspace{20\baselineskip}
 
 # References {.unnumbered}
 
@@ -779,35 +801,37 @@ The conjecture: `HANDOFF.md`, §48 addendum 126, lines 11216--11234,
 # The finite certificate
 
 `certificate.py` builds the controller graph of Table \ref{tab:actions}, without the track, for $k = 1$ and $k = 2$.
-It represents states as tuples of bits and computes every vector by Bellman--Ford relaxation over the explicit edge
-list, for the unit cost and the $k + 6$ single-variable costs. Table \ref{tab:cert} maps its checks to the paper.
+Only the one-copy computation enters the proof. The second serves as a cross-check.
+It represents states as tuples of bits and uses Bellman--Ford relaxation on the explicit edge
+list for unit and individual costs.
 
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{@{}lp{8.4cm}ll@{}}
+\begin{tabular}{@{}lp{8cm}l@{}}
 \toprule
-Check & Assertion & $k = 1$ & $k = 2$ \\
+Check & Assertion for the one-copy controller & Result \\
 \midrule
-F1 & finite precisely on $R$; $|R|$, $|C|$, $|H|$ & 45, 9, 36 & 55, 10, 45 \\
-F2 & $C$ closed under steps & yes & yes \\
-F3 & constant shifts on $H$; increments $h_0..h_3$; $h_4, x_j, z$; unit & 2,4,4,2; 8; 36 & 2,4,4,2; 8; 44 \\
-F4 & restricted seeding from $C$ at $1\to2$ and $2\to3$ & yes & yes \\
-F5 & unit $=$ sum of single-variable vectors, $r \le 3$ & yes & yes \\
-F6 & unique maxima on $R$ at $r = 0..3$ & 29, 47, 65, 83 & 36, 58, 80, 102 \\
-F6 & $s^*_1, s^*_2 \in R \cap H$ attain the maxima; interior bounds & yes & yes \\
-F6 & profile at $s^*_1$ and $s^*_2$ ($r+1, 2r+3, 2r+3, r+1$; $4r+7$) & yes & yes \\
-F7 & mixed-interior states & --- & 10 \\
+F1 & Common support and sizes $|R|,|C|,|H|$ & $45,9,36$ \\
+F2 & $C$ closed under steps & yes \\
+F3 & Two-demand increments on $H$ & $2,4,4,2,8,8,8$ \\
+F4 & Seeding from $C$ suffices on $C$ at $1\to2$ and $2\to3$ & yes \\
+F5 & Unit cost equals the sum of individual minima & yes \\
+F6 & Unique maxima for $r=0,1,2,3$ & $29,47,65,83$ \\
+F6 & Maximizers, interior bounds and flip profiles as stated & yes \\
+F7 & States in $R$ with $(h_4,x,z)=(1,0,0)$ & $10$ \\
 \bottomrule
 \end{tabular}
-\caption{The checks of \texttt{certificate.py} and the facts of Proposition \ref{prop:cert}.}\label{tab:cert}
+\caption{One-copy checks in \texttt{certificate.py} for Proposition \ref{prop:cert}.}\label{tab:cert}
 \end{table}
 
-The interior bounds of (F6) are: $\max V^{(x_j)}_0 = 7$; $V^{(x_j)}_r \le 4r + 7$ for $r \le 3$; and equality at
-$s^*_r$ for $r = 1, 2, 3$.
+For (F7), the masks of $h_0,\dots,h_4$ in increasing order are
+$16,17,18,22,24,25,26,27,30,31$. Each allows both choices of $x$ when $z=0$.
 
 As diagnostics, which the proof does not use, the program also computes the induction formula directly for every cost
 function at $r = 4, \dots, 20$, and the interior bound $4r + 7$ up to $r = 20$.
+
+\Needspace{8\baselineskip}
 
 The full systems $G(L,k)$ with $L \le 6$ and $k \le 4$ are checked by breadth-first search, as in the Checks paragraph
 of the proof; for $n \le 13$ this includes the flip profile of Corollary \ref{cor:profile}. With `--corrupt`,
@@ -816,7 +840,7 @@ and a wrong expected increment). Each must fail its checks without raising an ex
 an error, not a detection. The
 per-state vectors are written to `outputs/uniform_vectors.json`.
 
-The single command `python3 -I verify_all.py` runs everything in about two seconds and prints `ALL PASS`.
+The command `python3 -I verify_all.py` runs the Python checks and prints `ALL PASS` on success.
 
 \Needspace{23\baselineskip}
 

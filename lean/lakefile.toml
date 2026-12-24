@@ -1,0 +1,11 @@
+name = "stripsPilot"
+defaultTargets = ["StripsPilot", "Full", "All"]
+
+[[lean_lib]]
+name = "StripsPilot"
+
+[[lean_lib]]
+name = "Full"
+
+[[lean_lib]]
+name = "All"

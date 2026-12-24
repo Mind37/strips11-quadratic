@@ -1,0 +1,19 @@
+Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+✔ [2/8] Built StripsPilot.Routes (1.8s)
+✔ [3/8] Built StripsPilot.Model (2.3s)
+✔ [4/8] Built StripsPilot.Data (357ms)
+✔ [5/8] Built StripsPilot.Witness (401ms)
+✔ [6/8] Built StripsPilot.Certificate (499ms)
+✔ [7/8] Built StripsPilot (430ms)
+Build completed successfully (8 jobs).
+'StripsPilot.verified' depends on axioms: [propext]
+'StripsPilot.controller_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+StripsPilot.controller_lower_bound {r n x : Nat} (w : StripsPilot.Walk (StripsPilot.target (r % 2 == 1)) r n x) :
+  18 * r + 29 ≤ n ∧ 4 * r + 7 ≤ x
+'StripsPilot.controller_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+StripsPilot.controller_exact (r : Nat) :
+  StripsPilot.Walk (StripsPilot.target (r % 2 == 1)) r (18 * r + 29) (4 * r + 7) ∧
+    ∀ (n x : Nat), StripsPilot.Walk (StripsPilot.target (r % 2 == 1)) r n x → 18 * r + 29 ≤ n ∧ 4 * r + 7 ≤ x
+real 4.08
+user 1.83
+sys 1.37

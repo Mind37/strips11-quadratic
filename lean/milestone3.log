@@ -1,0 +1,93 @@
+Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+info: stripsPilot: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+✔ [2/37] Built StripsPilot.Routes (1.9s)
+✔ [3/37] Built StripsPilot.Model (2.4s)
+✔ [4/37] Built StripsPilot.Data (408ms)
+✔ [5/37] Built StripsPilot.Witness (467ms)
+✔ [6/37] Built StripsPilot.Certificate (579ms)
+✔ [7/37] Built StripsPilot (473ms)
+✔ [9/37] Built Full.Task (626ms)
+✔ [10/37] Built Full.Rules (369ms)
+✔ [11/37] Built Full.Sweep (441ms)
+✔ [12/37] Built Full.Order (558ms)
+✔ [13/37] Built Full.Lift (409ms)
+✔ [14/37] Built Full.Counts (402ms)
+✔ [15/37] Built Full.Lower (399ms)
+✔ [16/37] Built Full.Exact (343ms)
+✔ [17/37] Built Full.Optimize (376ms)
+✔ [18/37] Built Full.Finite (315ms)
+✔ [19/37] Built Full (327ms)
+✔ [21/37] Built All.Table (381ms)
+✔ [22/37] Built All.Checks (1.2s)
+✔ [23/37] Built All.Bounds (453ms)
+✔ [24/37] Built All.Phase (700ms)
+✔ [25/37] Built All.Attain (535ms)
+✔ [26/37] Built All.Track (580ms)
+✔ [27/37] Built All.Lower (466ms)
+✔ [28/37] Built All.Expand (576ms)
+✔ [29/37] Built All.Recipe (650ms)
+✔ [30/37] Built All.Decode (435ms)
+✔ [31/37] Built All.Optimal (560ms)
+✔ [32/37] Built All.Counting (2.6s)
+✔ [33/37] Built All.Census (320ms)
+✔ [34/37] Built All.Goal (358ms)
+✔ [35/37] Built All.Lists (404ms)
+✔ [36/37] Built All (297ms)
+Build completed successfully (37 jobs).
+'StripsPilot.verified' depends on axioms: [propext]
+'StripsPilot.controller_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+StripsPilot.controller_lower_bound {r n x : Nat} (w : StripsPilot.Walk (StripsPilot.target (r % 2 == 1)) r n x) :
+  18 * r + 29 ≤ n ∧ 4 * r + 7 ≤ x
+'StripsPilot.controller_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+StripsPilot.controller_exact (r : Nat) :
+  StripsPilot.Walk (StripsPilot.target (r % 2 == 1)) r (18 * r + 29) (4 * r + 7) ∧
+    ∀ (n x : Nat), StripsPilot.Walk (StripsPilot.target (r % 2 == 1)) r n x → 18 * r + 29 ≤ n ∧ 4 * r + 7 ≤ x
+'StripsPilot.Full.constructed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripsPilot.Full.designated_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripsPilot.Full.finite_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripsPilot.Full.family_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripsPilot.Full.main_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripsPilot.Full.no_half_quadratic_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+StripsPilot.Full.constructed (k L : Nat) (hk : 0 < k) (hl : 0 < L) :
+  Minimum (materialize ⋯ (goal k L)) (L * (L + 1) / 2 + (14 + 4 * k) * L + 22 + 7 * k)
+StripsPilot.Full.finite_family (k L : Nat) (hk : 0 < k) (hl : 0 < L) :
+  ∃ T, Minimum T (tri L + (14 + 4 * k) * L + 22 + 7 * k)
+StripsPilot.Full.main_bound (n : Nat) (hn : 10 ≤ n) : ∃ T, Minimum T ((64 * n * n - 136 * n - 31) / 56)
+StripsPilot.Full.counterexamples (C n : Nat) (hn : 2 * C + 10 ≤ n) :
+  ∃ T, (∃ p, Solves T p) ∧ ∀ (p : List (Op n)), Solves T p → n * n + 2 * C * n < 2 * p.length
+StripsPilot.Full.no_half_quadratic_bound :
+  ¬∃ C,
+      ∀ (n : Nat) (T : StripsPilot.Full.Task n), (∃ p, Solves T p) → ∃ p, Solves T p ∧ 2 * p.length ≤ n * n + 2 * C * n
+'StripsPilot.Full.All.checked' depends on axioms: [propext]
+'StripsPilot.Full.All.mixed' depends on axioms: [propext]
+'StripsPilot.Full.All.capped' depends on axioms: [propext]
+'StripsPilot.Full.All.goalProfile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripsPilot.Full.All.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripsPilot.Full.All.uniqueFarthest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripsPilot.Full.All.reachableCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripsPilot.Full.All.allStates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripsPilot.Full.All.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+StripsPilot.Full.All.main (k L : Nat) (hk : 0 < k) (hl : 0 < L) :
+  have T := system k L hk;
+  Count (accessible T) ((35 + 10 * k) * 2 ^ L) ∧
+    Distance T T.goal (dist k L) ∧
+      ∀ (y : Assignment (L + k + 6)),
+        accessible T y →
+          ∃ l,
+            Exec T (fun x => false) l y ∧
+              Distance T y l.length ∧
+                l.length ≤ dist k L ∧
+                  (l.length = dist k L ↔ y = T.goal) ∧
+                    l.length = total (flips l) (L + k + 6) ∧
+                      ∀ (p : List (Op (L + k + 6))),
+                        Exec T (fun x => false) p y →
+                          (∀ (j : Nat), j < L + k + 6 → flips l j ≤ flips p j) ∧
+                            (l.length = p.length → ∀ (j : Nat), j < L + k + 6 → flips l j = flips p j)
+StripsPilot.Full.All.goalProfile {k L : Nat} (hk : 0 < k) (hl : 0 < L) :
+  (∀ (i : Nat), i < k → ∀ (v : StripsPilot.Bit), MinimumFlips k L (goal k L) (addr k i v) (goalCost L v)) ∧
+    ∀ (i : Nat), i < L → MinimumFlips k L (goal k L) (6 + k + i) (L - i)
+
+real	0m18.826s
+user	0m15.257s
+sys	0m6.333s

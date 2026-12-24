@@ -2,7 +2,7 @@
 
     python3 -I verify_all.py      exit status 0 only if every check passes
 
-1. certificate.py: Proposition 9 for k = 1, 2, Appendix B (the original engine), and the full-system checks;
+1. certificate.py: one-copy certificate, k = 2 cross-check, Appendix B (the original engine), and the full-system checks;
 2. certificate.py corruption tests: three broken variants must each fail cleanly;
 3. optimize.py: the optimization of Section 9, for 8 <= n <= 1000;
 4. every example in examples/ against its expected goal distance and farthest distance (check.py's search).

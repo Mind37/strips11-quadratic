@@ -22,7 +22,7 @@ Checks, as numbered in the paper (Proposition 9):
   F6 maxima over R at phases 0-3, each attained by exactly one state; the designated endpoint s*_r (r = 1, 2) is in R and in H and attains the maximum;
      interior costs <= 4r + 7 at r = 0..3 with equality at s*_r (r = 1, 2, 3), max at r = 0 equal to 7; the complete
      single-variable profile at s*_1 and s*_2 (r+1, 2r+3, 2r+3, r+1, then 4r+7 for h4, x1..xk, z)
-  F7 (k = 2) exactly 10 mixed-interior states
+  F7 (k = 1) ten reachable states with h4=1, x=0 and z=0
 Diagnostics (not used by the proof): the induction formula computed directly at phases 4-20; the interior bound to 20.
 Full systems: G(L, k) for L <= 6, k <= 4 by breadth-first search (distance identity, maximum, reachable count, and
 d = S for n <= 13); the original engine for L <= 9 against (n^2 + 11n - 50)/2.
@@ -178,9 +178,13 @@ def certify(label, system, rep, expect, interior=(), per_bit=True, rmax=20, dump
         % (label, mx, expect["max"], nmax, "; interior costs <= 4r+7 (r = 0..3), = 7 max at r = 0, = 4r+7 at s*_r"
            if interior else "") + ("; profile at s*_1, s*_2 = %s, %s" % (expect["profile"][1], expect["profile"][2])
                                    if "profile" in expect else ""))
+    if "split_masks" in expect:
+        masks = sorted(mask(s) for s in R if s[4:] == (1, 0, 0))
+        rep("F7", masks == expect["split_masks"],
+            "%s: h4=1, x=0, z=0 at masks %s" % (label, masks))
     if "mixed" in expect:
         mixed = sum(1 for s in R if s[5] != s[6])
-        rep("F7", mixed == expect["mixed"], "%s: mixed-interior states %d (expected %d)" % (label, mixed, expect["mixed"]))
+        rep("diag", mixed == expect["mixed"], "%s: mixed-interior states %d (expected %d)" % (label, mixed, expect["mixed"]))
     # diagnostics
     diag = True
     for nm, _ in costs:
@@ -204,6 +208,7 @@ def _profile(k, r):  # h0, h1, h2, h3 = r+1, 2r+3, 2r+3, r+1; h4, x1..xk, z = 4r
 
 EXPECT = {
     1: dict(RCH=(45, 9, 36), unit_inc=36, bit_inc=[2, 4, 4, 2, 8, 8, 8], max=[29, 47, 65, 83], star_mask={1: 22, 0: 31},
+            split_masks=[16, 17, 18, 22, 24, 25, 26, 27, 30, 31],
             profile={1: _profile(1, 1), 2: _profile(1, 2)}),
     2: dict(RCH=(55, 10, 45), unit_inc=44, bit_inc=[2, 4, 4, 2, 8, 8, 8, 8], max=[36, 58, 80, 102], star_mask={1: 22, 0: 31},
             mixed=10, profile={1: _profile(2, 1), 2: _profile(2, 2)}),

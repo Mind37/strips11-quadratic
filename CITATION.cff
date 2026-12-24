@@ -13,7 +13,7 @@ identifiers:
     value: "10.5281/zenodo.25602357"
     description: "Version 1.0.0"
 repository-code: "https://github.com/Mind37/strips11-quadratic"
-version: "1.2.1"
+version: "1.3.0"
 date-released: "2026-12-24"
 keywords:
   - STRIPS
@@ -22,3 +22,5 @@ keywords:
   - lower bound
   - shortest plan
   - computational complexity
+  - Lean 4
+  - formal verification
