@@ -88,6 +88,7 @@ def main():
         print("4. n = %d: (L, k, D) = (%d, %d, %d) %s" % (n, r[1], r[2], r[3], "as stated" if good else "DIFFERS from %s" % (want[n],)))
     for n in (46, 47, 48):
         print("4. crossover: n = %d: seven-track envelope %s, engine %s" % (n, seven(n), engine(n)))
+    os.makedirs(os.path.join(HERE, "outputs"), exist_ok=True)
     with open(os.path.join(HERE, "outputs", "optimize_table.tsv"), "w") as f:
         f.write("n\tengine\tseven_track_envelope\tuniform_D\tbest_L\tbest_k\tties\tuniform_label\n")
         for n, L, k, d, t in rows:

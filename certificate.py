@@ -19,7 +19,7 @@ Checks, as numbered in the paper (Proposition 9):
   F3 V3 = V1 on C and V1 + Delta on H, Delta >= 0, for the unit cost and every single-variable cost; the increments
   F4 restricted seeding (transitions 1->2 and 2->3) from C reproduces C
   F5 unit vector = sum of single-variable vectors, phases 0-3
-  F6 maxima over R at phases 0-3; the designated endpoint s*_r (r = 1, 2) is in R and in H and attains the maximum;
+  F6 maxima over R at phases 0-3, each attained by exactly one state; the designated endpoint s*_r (r = 1, 2) is in R and in H and attains the maximum;
      interior costs <= 4r + 7 at r = 0..3 with equality at s*_r (r = 1, 2, 3), max at r = 0 equal to 7; the complete
      single-variable profile at s*_1 and s*_2 (r+1, 2r+3, 2r+3, r+1, then 4r+7 for h4, x1..xk, z)
   F7 (k = 2) exactly 10 mixed-interior states
@@ -154,7 +154,8 @@ def certify(label, system, rep, expect, interior=(), per_bit=True, rmax=20, dump
         f5 = all(U[r].get(s, INF) == sum(V["bit%d" % j][r].get(s, INF) for j in range(nb)) for r in range(4) for s in R)
         rep("F5", f5, "%s: unit = sum of single-variable vectors at phases 0-3" % label)
     mx = [max(U[r].values()) for r in range(4)]
-    f6 = mx == expect["max"]
+    nmax = [sum(1 for v in U[r].values() if v == mx[r]) for r in range(4)]
+    f6 = mx == expect["max"] and nmax == [1, 1, 1, 1]
     star = {}
     for r in (1, 2, 3):
         want_mask = expect["star_mask"][r % 2]
@@ -172,8 +173,9 @@ def certify(label, system, rep, expect, interior=(), per_bit=True, rmax=20, dump
         for r in (1, 2):
             got = [V["bit%d" % j][r].get(star[r], INF) for j in range(nb)] if star[r] is not None else None
             f6 = f6 and got == expect["profile"][r]
-    rep("F6", f6, "%s: maxima at phases 0-3 %s (expected %s); s*_1, s*_2 in H and attain them%s"
-        % (label, mx, expect["max"], "; interior costs <= 4r+7 (r = 0..3), = 7 max at r = 0, = 4r+7 at s*_r"
+    rep("F6", f6, "%s: maxima at phases 0-3 %s (expected %s), each attained by exactly one state (%s); s*_1, s*_2 in H and "
+        "attain them%s"
+        % (label, mx, expect["max"], nmax, "; interior costs <= 4r+7 (r = 0..3), = 7 max at r = 0, = 4r+7 at s*_r"
            if interior else "") + ("; profile at s*_1, s*_2 = %s, %s" % (expect["profile"][1], expect["profile"][2])
                                    if "profile" in expect else ""))
     if "mixed" in expect:
@@ -306,21 +308,25 @@ def full_checks(rep, Us):
                 for c in range(5 + L, 5 + L + k + 1):
                     want[c] = 4 * L + 7
                 dS = dS and prof == [want[v] for v in range(n)] and d.get(g) == D_formula(L, k)
-            good = ident and max(d.values()) == D_formula(L, k) and len(d) == (35 + 10 * k) * 2 ** L and dS
+            far = max(d.values())
+            unique = sum(1 for v in d.values() if v == far) == 1 and d.get(designated(L, k)) == far
+            good = ident and far == D_formula(L, k) and len(d) == (35 + 10 * k) * 2 ** L and dS and unique
             ok = ok and good
     rep("full", ok, "G(L, k), L <= 6, k <= 4 (n <= 16), by breadth-first search: distance identity, maximum D(L, k), "
-        "(35 + 10k) 2^L reachable states; for n <= 13, d = S everywhere and the flip profile of the "
-        "distinguished farthest state")
+        "(35 + 10k) 2^L reachable states, a unique farthest state (the distinguished one); for n <= 13, d = S "
+        "everywhere and the flip profile of the farthest state")
     eok = True
     for L in range(1, 10):
         n, acts = with_track(engine(), L, list(range(5)))
         d = full_bfs(n, acts)
-        eok = eok and max(d.values()) * 2 == n * n + 11 * n - 50
-    rep("full", eok, "original engine, L = 1..9 (n = 6..14): farthest distance (n^2 + 11n - 50)/2")
+        far = max(d.values())
+        eok = eok and far * 2 == n * n + 11 * n - 50 and sum(1 for v in d.values() if v == far) == 1
+    rep("full", eok, "original engine, L = 1..9 (n = 6..14): farthest distance (n^2 + 11n - 50)/2, a unique farthest state")
     return ok and eok
 
 
 def run_clean(quiet=False):
+    os.makedirs(os.path.join(HERE, "outputs"), exist_ok=True)
     rep = Report(quiet)
     dump, Us = {}, {}
     for k in (1, 2):

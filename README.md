@@ -7,7 +7,7 @@ version.
 - **Version 1.0.1** adds this DOI to the paper; the code is unchanged.
 - **Version 1.0.0** is [10.5281/zenodo.25602357](https://doi.org/10.5281/zenodo.25602357).
 
-*The paper is a draft for review (revision 3), December 24, 2026.*
+*The paper is a draft for review (revision 4), December 24, 2026.*
 
 In propositional STRIPS planning with one precondition and one effect per action (STRIPS¹₁), plan existence is
 NP-hard, and it is open whether it lies in NP. It would be, if every solvable instance had a plan of polynomial
@@ -18,8 +18,8 @@ This repository holds the paper and the programs that check it. The paper is
 
 - **Main theorem (Theorem 1).** A five-variable controller from the lean4-strips11 project writes alternating values
   into a one-way track. Stretching its variable h₄ into an ordered chain of k copies gives a system G(L, k) on
-  n = L + k + 6 variables, which the paper determines exactly for every track length L and chain length k:
-  - its farthest state lies at distance L(L+1)/2 + (14 + 4k)L + 22 + 7k;
+  n = L + k + 6 variables, which the paper determines exactly for every track length L and number k of interior chain variables:
+  - it has a unique farthest state, at distance L(L+1)/2 + (14 + 4k)L + 22 + 7k;
   - it has (35 + 10k)·2^L reachable states;
   - every distance equals the sum over the variables of the fewest flips each must make.
 - **Lower bound (Corollary 2).** For every n ≥ 10, L(n) ≥ ⌊(64n² − 136n − 31)/56⌋ = (8/7)n² − O(n). The strongest
@@ -52,7 +52,7 @@ The outputs of these runs are in `outputs/`; `outputs/verify_all.log` is the aut
 
 | Path | What it is |
 |---|---|
-| `certificate.py` | The finite certificates. Checks (F1)–(F7) of Proposition 9 for k = 1, 2, including the complete flip profile of the farthest state (Corollary 15), the analogue for the original engine, and the full systems by breadth-first search: G(L, k) for L ≤ 6, k ≤ 4, and the engine for L ≤ 9. Also runs three corrupted variants, each of which must fail cleanly. |
+| `certificate.py` | The finite certificates. Checks (F1)–(F7) of Proposition 9 for k = 1, 2, including uniqueness of each phase maximizer, the complete flip profile of the farthest state (Corollary 15), the analogue for the original engine, and the full systems by breadth-first search: G(L, k) for L ≤ 6, k ≤ 4, and the engine for L ≤ 9, each with a unique farthest state. Also runs three corrupted variants, each of which must fail cleanly. |
 | `optimize.py` | The integer optimization of Section 9 and the floor formula, for 8 ≤ n ≤ 1000. |
 | `check.py` | A shortest-plan checker for the instance format (`vars n`, `action P E`, `start s`, `goal g`). |
 | `verify_all.py` | One command for everything, including each example against its expected distance. |

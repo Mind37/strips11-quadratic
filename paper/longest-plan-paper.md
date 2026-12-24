@@ -1,7 +1,7 @@
 ---
 title: "A quadratic lower bound of $8n^2/7 - O(n)$ for shortest plans in STRIPS with one precondition and one effect"
 author: '`Bill Parker\\[2pt]\small Mind37`{=latex}'
-date: "December 24, 2026 --- draft for review (revision 3)"
+date: "December 24, 2026 --- draft for review (revision 4)"
 documentclass: article
 classoption: [11pt]
 geometry: margin=1in
@@ -32,7 +32,7 @@ abstract: |
   $\mathcal L(n) \le n^2/2 + Cn$. We show $\mathcal L(n) \ge \lfloor (64n^2-136n-31)/56 \rfloor = \tfrac87 n^2 - O(n)$
   for every $n \ge 10$, refuting that conjecture for every constant $C$. The construction stretches one variable of a
   known five-variable controller, which writes alternating values into a one-way track, into an ordered chain. For
-  every track length $L$ and chain length $k$ we determine the system exactly: its farthest distance is
+  every track length $L$ and number $k$ of interior chain variables we determine the system exactly: its farthest distance is
   $L(L+1)/2 + (14+4k)L + 22 + 7k$, it has $(35+10k)\,2^L$ reachable states, and every distance equals the sum of the
   per-variable minimum flip counts. The proof combines an exact reduction of the track to demands, a finite
   certificate with an induction, and projection and expansion; it also rederives the earlier construction's
@@ -63,14 +63,15 @@ $$
 and notes that no instance was known with length above $n^2/2 + 5.5n$. This is a conjecture recorded in a public
 repository, not in a conventional publication, and we cite it as such.
 
-**Results.** We stretch the controller variable $h_4$ into an ordered chain of $k$ copies and determine the resulting
-two-parameter family exactly.
+**Results.** We stretch the controller variable $h_4$ into an ordered chain with $k$ interior copies and determine the
+resulting two-parameter family exactly.
 
 \begin{theorem}\label{thm:main}
-For integers $L, k \ge 1$, the system $G(L,k)$ of Section \ref{sec:construction} has $n = L + k + 6$ variables and,
+For integers $L, k \ge 1$, the system $G(L,k)$ of Section \ref{sec:construction}, with track length $L$ and $k$ interior
+chain variables, has $n = L + k + 6$ variables and,
 from the all-off start:
 \begin{enumerate}
-\item the farthest reachable state is at distance
+\item there is a unique farthest reachable state, and its distance is
   $D(L,k) = \tfrac{L(L+1)}{2} + (14+4k)L + 22 + 7k$;
 \item exactly $(35 + 10k)\,2^L$ states are reachable;
 \item every reachable state $s$ satisfies $d(s) = \sum_v \mu_v(s)$, where $\mu_v(s)$ is the fewest flips of variable
@@ -98,8 +99,9 @@ constructions; neither is known to be optimal.
 1. A fixed controller supplies *demands*, that is, alternating writes into the track.
 2. The track is a shift register: both values travel forward. Writing the alternating word of length $L$ that ends in
    1 needs $L$ demands and $L(L+1)/2$ track steps.
-3. After $r$ demands, the controller variable $h_4$, at a distinguished controller state, must have flipped $4r + 7$
-   times. This is a total over the whole plan; it does not say that every demand individually costs four flips.
+3. At a distinguished controller state, the fewest flips of the controller variable $h_4$ on any walk that supplies $r$
+   demands is $4r + 7$. This is a total over the whole walk; it does not say that every demand individually costs four
+   flips.
    Stretching $h_4$ into a chain of $k$ copies makes every copy repeat those flips, so each demand costs about $4k$
    more steps.
 4. The total is about $L^2/2 + 4kL$. With $L + k \approx n$, the best split is $L \approx 4n/7$, which gives
@@ -365,7 +367,8 @@ For $k \in \{1, 2\}$:
   gives the same values on $C$.
 \item[(F5)] At $r = 0, 1, 2, 3$, the unit vector equals the sum of the single-variable vectors, pointwise.
 \item[(F6)] The largest unit values on $R$ at $r = 0, \dots, 3$ are $29, 47, 65, 83$ ($k = 1$) and $36, 58, 80, 102$
-  ($k = 2$). For $r = 1, 2$, the state $s^*_r$ lies in $R$ and in $H$, and attains the largest unit value. For every
+  ($k = 2$). At each of these four phases the largest unit value is attained by exactly one state of $R$. For $r = 1, 2$, that state is
+  $s^*_r$, and it lies in $H$. For every
   interior variable $x_j$:
   \begin{itemize}
   \item $\max V^{(x_j)}_0 = 7$;
@@ -405,7 +408,7 @@ The support stays $R$, so every reachable controller state can supply arbitraril
 \begin{corollary}\label{cor:smallk}
 For $k \in \{1,2\}$ and every $r \ge 0$:
 \begin{enumerate}
-\item $\max_{s \in R} V_r(s) = 22 + 7k + (14 + 4k)\,r$, attained at $s^*_r$ when $r \ge 1$;
+\item $\max_{s \in R} V_r(s) = 22 + 7k + (14 + 4k)\,r$, attained only at $s^*_r$ when $r \ge 1$;
 \item $V_r = \sum_v V^{(v)}_r$ pointwise on $R$, the sum running over the controller variables;
 \item $V^{(x_j)}_r \le 4r + 7$ for every interior variable, with equality at $s^*_r$ when $r \ge 1$;
 \item for $r \ge 1$, the single-variable values at $s^*_r$ are $r+1,\ 2r+3,\ 2r+3,\ r+1$ for $h_0, \dots, h_3$, and
@@ -424,8 +427,9 @@ $r = p + 2t$ as in Lemma \ref{lem:induction}.
 \item \textbf{Part 4.} At $s^*_p \in H$ the values are those of (F6), and each grows by its increment of (F3) per two
   demands: $2, 4, 4, 2$ and $8$. This gives the stated linear forms.
 \item \textbf{Part 1.} The values on $C$ stay fixed, while every value on $H$ grows by $t\Delta$. The largest value at
-  phase $p$ is attained at $s^*_p \in H$ (F6), so the largest value at phase $r$ is attained there too, and equals
-  $\max V_p + t\Delta$, which is the stated formula.
+  phase $p$ is attained only at $s^*_p \in H$ (F6). Shifting all of $H$ by the same amount keeps $s^*_p$ strictly above the
+  rest of $H$, and the fixed values on $C$ stay below it. So the largest value at phase $r$ is attained only at
+  $s^*_r = s^*_p$, and equals $\max V_p + t\Delta$, which is the stated formula.
 \end{itemize}
 \end{proof}
 
@@ -523,35 +527,21 @@ follows from parts 1 and 2 together with $d(s') = S(s')$.
 # Proof of the main theorem
 
 **$k \in \{1, 2\}$.** By Proposition \ref{prop:decomp} and Corollary \ref{cor:smallk},
-$d(s, w) = V_{r(w)}(s) + \sum_i r_i(w)$. Its maximum over reachable controller states and track words is
-$22 + 7k + (14+4k)L + L(L+1)/2$, attained by the alternating word ending in 1 together with $s^*_L$. Every reachable
-state has $d = S$, by Corollary \ref{cor:smallk}(2) and Proposition \ref{prop:decomp}.
+$d(s, w) = V_{r(w)}(s) + \sum_i r_i(w)$. Here $V_r(s) \le \max_{R} V_L$ for $r \le L$, since $V_r \le V_L$ pointwise, and
+$\sum_i r_i \le L(L+1)/2$, with equality only when every position of the padded word is a change, that is, only for the
+alternating word ending in 1, which also has $r = L$. So the maximum over reachable states is
+$22 + 7k + (14+4k)L + L(L+1)/2$, and it is attained only by that word together with the unique maximizer $s^*_L$ of
+$V_L$ (Corollary \ref{cor:smallk}(1)). Every reachable state has $d = S$, by Corollary \ref{cor:smallk}(2) and
+Proposition \ref{prop:decomp}.
 
 **$k \ge 3$.** By Proposition \ref{prop:stretch}(2) and Corollary \ref{cor:smallk}(3), every reachable state satisfies
 $$d(s) \le \max d_{G(L,2)} + (k-2)(4L+7) = 36 + 22L + \tfrac{L(L+1)}{2} + (k-2)(4L+7) = D(L,k).$$
 Equality holds at the state with the alternating track ending in 1, controller mask $22$ (odd $L$) or $31$ (even $L$),
-and all chain variables on. It projects to $s^*_L$, where both representatives have $\mu = 4L + 7$. Part 3 of the
-theorem is Proposition \ref{prop:stretch}(3).
-
-\begin{corollary}[profile of the farthest state]\label{cor:profile}
-Let $g$ be the farthest state just described. For all $L, k \ge 1$,
-$$\mu_{h_0}(g) = \mu_{h_3}(g) = L + 1,\qquad \mu_{h_1}(g) = \mu_{h_2}(g) = 2L + 3,$$
-$$\mu_{h_4}(g) = \mu_{x_j}(g) = \mu_z(g) = 4L + 7,\qquad \mu_{c_i}(g) = L - i + 1,$$
-and these sum to $D(L,k) = \tfrac{L(L+1)}{2} + 2(L+1) + 2(2L+3) + (k+2)(4L+7)$.
-\end{corollary}
-
-\begin{proof}
-For $k \le 2$, combine Proposition \ref{prop:decomp}(2) with Corollary \ref{cor:smallk}(4), with $r = L$. For
-$k \ge 3$, Proposition \ref{prop:stretch}(1) transfers the values from the projection, and each copy has its
-representative's value. The track values are $r_i = L - i + 1$ for the alternating word ending in 1.
-\end{proof}
-
-\begin{remark}\label{rem:samevector}
-By part 3 of Theorem \ref{thm:main}, every shortest plan $P$ to a reachable state $s$ makes exactly $\mu_v(s)$ flips of
-each variable $v$: each count is at least $\mu_v(s)$, and their sum is $d(s) = \sum_v \mu_v(s)$. So all shortest plans
-to $s$ have the same per-variable flip counts. For the farthest state, these are the counts of
-Corollary \ref{cor:profile}.
-\end{remark}
+and all chain variables on. It projects to $s^*_L$, where both representatives have $\mu = 4L + 7$. Conversely,
+equality forces the projection $s'$ to attain $\max d_{G(L,2)}$, so $s'$ is the unique farthest state of $G(L,2)$,
+which has both interior variables on. A mixed interior projects to representatives $(1, 0)$, and an all-off interior to
+$(0, 0)$, so the interior of $s$ is all on, and every other variable of $s$ agrees with $s'$. The farthest state is
+therefore unique. Part 3 of the theorem is Proposition \ref{prop:stretch}(3).
 
 **Reachable states.** A track word $w$ needs $r(w) \le L$ opportunities. Every controller state in $R$ supports
 arbitrarily many (Lemma \ref{lem:induction}), so every pair of a reachable controller state and a track word is
@@ -561,15 +551,41 @@ controller states in correspondence with those of $k = 2$:
 - the $10$ mixed ones, which have $x_1 = 1$ and $x_2 = 0$ (F7), lift to $k - 1$ split points each;
 - the other $45$ lift uniquely.
 
-That gives $55 + 10(k-2) = 35 + 10k$ controller states, and $(35 + 10k)\,2^L$ states in all. \qed
+That gives $55 + 10(k-2) = 35 + 10k$ controller states, and $(35 + 10k)\,2^L$ states in all. This completes the proof of
+Theorem \ref{thm:main}. \qed
+
+\begin{corollary}[profile of the farthest state]\label{cor:profile}
+Let $g$ be the unique farthest state. For all $L, k \ge 1$,
+$$\mu_{h_0}(g) = \mu_{h_3}(g) = L + 1,\qquad \mu_{h_1}(g) = \mu_{h_2}(g) = 2L + 3,$$
+$$\mu_{h_4}(g) = \mu_{x_j}(g) = \mu_z(g) = 4L + 7,\qquad \mu_{c_i}(g) = L - i + 1.$$
+\end{corollary}
+
+\begin{proof}
+For $k \le 2$, combine Proposition \ref{prop:decomp}(2) with Corollary \ref{cor:smallk}(4), with $r = L$. For
+$k \ge 3$, Proposition \ref{prop:stretch}(1) transfers the values from the projection, and each copy has its
+representative's value. The track values are $r_i = L - i + 1$ for the alternating word ending in 1.
+\end{proof}
+
+Summing the profile shows where the length comes from:
+$$D(L,k) \;=\; \underbrace{\tfrac{L(L+1)}{2}}_{\text{track}} \;+\; \underbrace{6L + 8}_{h_0,\dots,h_3}
+\;+\; \underbrace{(k+2)(4L+7)}_{\text{chain } h_4, x_1, \dots, x_k, z}.$$
+The track gives the $L^2/2$ of the earlier construction. The chain adds $4L + 7$ for each of its $k + 2$ variables, and
+that product $4Lk$ is what raises the leading coefficient.
+
+\begin{remark}\label{rem:samevector}
+By part 3 of Theorem \ref{thm:main}, every shortest plan $P$ to a reachable state $s$ makes exactly $\mu_v(s)$ flips of
+each variable $v$: each count is at least $\mu_v(s)$, and their sum is $d(s) = \sum_v \mu_v(s)$. So all shortest plans
+to $s$ have the same per-variable flip counts. For the farthest state, these are the counts of
+Corollary \ref{cor:profile}.
+\end{remark}
 
 **Checks.** Independently of the proof, plain breadth-first search over all $2^n$ states confirms, for $L \le 6$ and
 $k \le 4$ ($n \le 16$):
 
 - the distance identity of Proposition \ref{prop:decomp} at every reachable state;
-- the value of $D(L,k)$;
+- the value of $D(L,k)$, and that the farthest state is unique;
 - the number of reachable states;
-- for $n \le 13$, the identity $d = S$ at every reachable state.
+- for $n \le 13$, the identity $d = S$ at every reachable state, and the profile of Corollary \ref{cor:profile}.
 
 # A worked example: $L = 5$, $k = 2$, $n = 13$ {#sec:example}
 
@@ -657,9 +673,15 @@ stretchable controller with marginal forced-flip rate $a > 1$, under the same tr
 optimal split $L \approx \tfrac{a}{2a-1}\,n$ would give leading coefficient $a^2/(4a-2)$. Exploratory searches did not find a higher
 rate. They covered single and double edits of the twelve controller actions, the choice of write guards, random
 controllers with five and six variables, and one way of coupling two controllers, and they measured rates over a
-finite window of demands. They prove nothing. Whether a fixed controller can force more than four flips per demand, or
-a growing number, is open. An unbounded rate, if the stretching argument carried over, would rule out every quadratic
-upper bound.
+finite window of demands. These finite searches establish neither a universal rate bound nor the optimality of the
+present construction. Two questions are open:
+
+1. Does some fixed finite controller have an asymptotic forced-flip rate above four?
+2. Are the achievable rates unbounded as the number of controller variables grows?
+
+For a fixed controller that supports arbitrarily many demands, a repeatable walk gives a finite cost per demand, so
+its rate is finite; the second question is the more consequential one. An unbounded rate, if the stretching argument
+carried over, would rule out every quadratic upper bound.
 
 **What remains open.** The polynomial-length question for STRIPS$^1_1$ is untouched: a quadratic lower bound is
 consistent with polynomial plans. The exact values of $\mathcal L(n)$ for $n \ge 7$ are open, and so is the asymptotic
@@ -668,7 +690,8 @@ growth rate of $\mathcal L(n)$ and, if it is quadratic, the optimal leading coef
 # Conclusion
 
 Stretching one variable of a known controller into an ordered chain turns the controller's repeated demands into work
-on linearly many variables. For every track length and chain length, the resulting systems are determined exactly: the
+on linearly many variables. For every track length and number of chain copies, the resulting systems are determined exactly, including a unique
+farthest state: the
 farthest distance, the number of reachable states, and the exact split of every distance into independently minimized
 per-variable costs. Optimizing the split between track and chain gives
 $\mathcal L(n) \ge \lfloor (64n^2-136n-31)/56 \rfloor$ for $n \ge 10$. That more than doubles the leading coefficient
@@ -695,8 +718,9 @@ Repository: `\url{https://github.com/Mind37/strips11-quadratic}`{=latex}. Archiv
 
 The controller and track of Section \ref{sec:construction} are from the lean4-strips11 project [4], which also
 established a forced-write bound for its fixed goal. The software, computations and drafting of this paper were
-carried out with assistance from Anthropic Claude Opus 5.5. A second AI system, [system to be named], drafted the
-first version of the uniform argument, which was then reviewed claim by claim and certified independently. The author
+carried out with assistance from Anthropic Claude Opus 5.5. A second AI system, OpenAI Astra 6.3, drafted the
+first version of the uniform argument; that argument was then reviewed claim by claim and certified independently
+with the programs of the replication package. The author
 reviewed the work and takes full responsibility for it.
 
 # References {.unnumbered}
@@ -731,7 +755,7 @@ list, for the unit cost and the $k + 6$ single-variable costs. Table \ref{tab:ce
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{@{}lp{7.6cm}ll@{}}
+\begin{tabular}{@{}lp{8.4cm}ll@{}}
 \toprule
 Check & Assertion & $k = 1$ & $k = 2$ \\
 \midrule
@@ -781,11 +805,12 @@ Proposition \ref{prop:decomp} holds as before, so $d(s, w) = V_r(s) + \sum_i r_i
 \texttt{certificate.py} checks the analogues of (F1)--(F4) and (F6) on the 32-state controller graph: there are 25 reachable controller states,
 with $|C| = 7$ and $|H| = 18$; $C$ is closed under steps; $V_3 = V_1$ on $C$ and $V_1 + 20$ on $H$; restricted seeding
 reproduces $C$; and the largest values on $R$ at $r = 0, \dots, 3$ are $15, 25, 35, 45$, attained for $r = 1, 2$ at
-states of $H$ (masks 22 and 31).
+states of $H$ (masks 22 and 31), each by exactly one state.
 The argument of Lemma \ref{lem:induction}, which uses only (F2)--(F4), then gives $\max_{s \in R} V_r(s) = 15 + 10r$ for
 every $r \ge 0$, with the maximum attained in $H$ as in Corollary \ref{cor:smallk}. The alternating word ending in 1
-maximizes $r$ and $\sum_i r_i$ at once, which gives the formula; substituting $L = n - 5$ gives the second form.
+maximizes $r$ and $\sum_i r_i$ at once, which gives the formula, and, as in Section 7, a unique farthest state;
+substituting $L = n - 5$ gives the second form.
 \end{proof}
 
-The formula is the one observed in [4]. The derivation here is independent of the proofs there. `certificate.py` also
+The formula is the one observed in [4]; the derivation here is independent of the proofs there. `certificate.py` also
 confirms it by breadth-first search for $L \le 9$ ($n \le 14$).
