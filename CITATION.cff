@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "A quadratic lower bound of 8n^2/7 - O(n) for shortest plans in STRIPS with one precondition and one effect: paper and code"
+authors:
+  - family-names: Parker
+    given-names: Bill
+    affiliation: Mind37
+type: software
+license: MIT
+repository-code: "https://github.com/Mind37/strips11-quadratic"
+version: "1.0.0"
+date-released: "2026-12-24"
+keywords:
+  - STRIPS
+  - planning
+  - plan length
+  - lower bound
+  - shortest plan
+  - computational complexity

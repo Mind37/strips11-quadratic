@@ -1,0 +1,28 @@
+# uniform engine construction L=3 k=2; designated goal; D = 108
+vars 11
+action +3 -1
+action +2 +5
+action +11 -3
+action +4 -11
+action +11 +2
+action -1 -11
+action -5 -2
+action -3 +5
+action -5 +3
+action +3 +4
+action -2 +1
+action -2 -4
+action +5 +9
+action -9 -5
+action +9 +10
+action -10 -9
+action +10 +11
+action -11 -10
+action +1 +6
+action -4 -6
+action -6 -7
+action +6 +7
+action -7 -8
+action +7 +8
+start 00000000000
+goal 01101101111

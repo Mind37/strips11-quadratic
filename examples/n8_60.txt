@@ -1,0 +1,26 @@
+# family step 8: +4 -> +8 -> {+3,+5}; {-2,-5} -> -8 -> -4
+vars 8
+action +1 +2
+action +2 +3
+action +3 +4
+action +5 +4
+action +5 +6
+action +6 +7
+action +7 +6
+action +7 +3
+action +2 -7
+action -7 +1
+action -1 -6
+action -3 -2
+action -4 -3
+action -4 -5
+action -6 -5
+action -5 -1
+action +4 +8
+action +8 +3
+action +8 +5
+action -2 -8
+action -5 -8
+action -8 -4
+start 00000000
+goal 10010110

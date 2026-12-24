@@ -1,0 +1,31 @@
+1. D(n, L) = -7/2 L^2 + (4n - 33/2) L + 7n - 20 on 1 <= L <= n - 7, 8 <= n < 200: True
+2. enumeration vs the two integers around (8n-33)/14 for 8 <= n <= 1000: 0 mismatches; 142 sizes with a tie
+3. n = 8: best L 1, k 1, D 48; engine 51; seven-track envelope 48
+3. n = 9: best L 2, k 1, D 68; engine 65; seven-track envelope 68
+3. n = 10: best L 3, k 1, D 89; engine 80; seven-track envelope 89
+3. for 11 <= n <= 1000: real maximizer feasible and rounding loss <= 7/8: True; beats the engine: True
+3. real maximum = 7n - 20 + (8n-33)^2/56 = (8/7)n^2 - (17/7)n + 1089/56 - 20 (checked exactly at n = 11, 50, 999)
+   lower bound minus engine: 99/7 at n = 11, increasing: True (difference of consecutive terms is positive)
+4. n = 20: (L, k, D) = (9, 5, 408) as stated
+4. n = 30: (L, k, D) = (15, 9, 955) as stated
+4. n = 50: (L, k, D) = (26, 18, 2735) as stated
+4. n = 100: (L, k, D) = (55, 39, 11185) as stated
+4. crossover: n = 46: seven-track envelope 1303, engine 1286
+4. crossover: n = 47: seven-track envelope 1338, engine 1338
+4. crossover: n = 48: seven-track envelope 1373, engine 1391
+
+n    engine   seven-track   uniform  (L, k)
+10   80       89            89       (3, 1)
+12   113      134           134      (4, 2)
+14   150      189           189      (6, 2)
+16   191      253           253      (7, 3)
+18   236      323           326      (8, 4)
+20   285      393           408      (9, 5)
+25   425      568           653      (12, 7)
+30   590      743           955      (15, 9)
+47   1338     1338          2409     (24, 17)
+48   1391     1373          2516     (25, 17)
+50   1500     1443          2735     (26, 18)
+100  5525     3193          11185    (55, 39)
+5. exact form: family optimum = floor((64n^2 - 136n - 31)/56) for 10 <= n <= 1000: yes
+ALL PASS

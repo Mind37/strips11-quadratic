@@ -1,0 +1,28 @@
+# 49B reversed stretched at -4 -> x -> {+3}, k=1
+vars 9
+action +7 -1
+action -6 -5
+action -6 +1
+action -3 -5
+action -3 -2
+action -1 +6
+action +1 +2
+action -2 -7
+action -2 -3
+action +3 -4
+action +4 +1
+action +4 +2
+action +4 +5
+action -5 -3
+action -5 -6
+action +6 +7
+action -7 -3
+action -4 +8
+action +8 +9
+action -9 -8
+action -8 +4
+action +9 +3
+action +5 -9
+action +2 -9
+start 000000000
+goal 010010111
